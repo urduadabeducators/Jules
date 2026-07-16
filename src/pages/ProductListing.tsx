@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { Filter, Star, Heart, GitCompare, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { Filter, Star, Heart, GitCompare, RotateCcw, SlidersHorizontal, Search, Layers, ChevronRight } from "lucide-react";
 import { api, Product, Category } from "../services/api";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
@@ -31,6 +31,8 @@ export default function ProductListing() {
   const searchFilter = searchParams.get("search") || "";
   const sortParam = searchParams.get("sort") || "featured";
 
+  const [searchInput, setSearchInput] = useState(searchFilter);
+
   useEffect(() => {
     setLoading(true);
     Promise.all([api.getProducts(), api.getCategories()])
@@ -41,6 +43,10 @@ export default function ProductListing() {
       .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    setSearchInput(searchFilter);
+  }, [searchFilter]);
 
   const handleFilterChange = (key: string, value: string) => {
     const newParams = new URLSearchParams(searchParams);
@@ -54,29 +60,29 @@ export default function ProductListing() {
 
   const handleResetFilters = () => {
     setSearchParams(new URLSearchParams());
+    setSearchInput("");
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleFilterChange("search", searchInput);
   };
 
   // Dynamic filter arrays
   const families = Array.from(new Set(products.map(p => p.family)));
   const sillages = Array.from(new Set(products.map(p => p.sillage)));
-  const longevities = Array.from(new Set(products.map(p => p.longevity)));
 
   // Filter application
   let filteredProducts = products.filter(product => {
     // 1. Category check
     if (categoryFilter) {
-      const matchCategory = categories.find(c => c.slug === categoryFilter);
-      if (matchCategory) {
-        const catNameLower = matchCategory.name.toLowerCase();
-        const isSet = catNameLower.includes("sets") || catNameLower.includes("discovery");
-        if (isSet) {
-          if (categoryFilter === "discovery-sets" && product.family !== "Discovery Sets") return false;
-          if (categoryFilter === "gift-sets" && product.family !== "Gift Sets" && product.family !== "Discovery Sets") return false;
-        } else if (categoryFilter === "mens" && product.gender !== "Men" && product.gender !== "Unisex") return false;
-        else if (categoryFilter === "womens" && product.gender !== "Women" && product.gender !== "Unisex") return false;
-        else if (categoryFilter === "unisex" && product.gender !== "Unisex") return false;
-        else if (categoryFilter === "arabian" && product.family !== "Oud" && product.family !== "Oriental") return false;
-      }
+      if (categoryFilter === "all-essences") {
+        // Show everything
+      } else if (categoryFilter === "mens" && product.gender !== "Men" && product.gender !== "Unisex") return false;
+      else if (categoryFilter === "womens" && product.gender !== "Women" && product.gender !== "Unisex") return false;
+      else if (categoryFilter === "unisex" && product.gender !== "Unisex") return false;
+      else if (categoryFilter === "luxury" && product.family !== "Luxury" && product.family !== "Oud") return false;
+      else if (categoryFilter === "arabic" && product.family !== "Oud" && product.family !== "Arabic") return false;
     }
     // 2. Gender check
     if (genderFilter && product.gender !== genderFilter) return false;
@@ -134,156 +140,110 @@ export default function ProductListing() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-sans">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-sans text-white bg-luxury-bg">
       <SEO
         title="House of Veldet Formulary"
         description="Filter and search across fine extraits, woody florals, and Cambodia Oud collections. Nationwide complimentary delivery."
         jsonLd={breadcrumbSchema}
       />
-      {/* Title */}
-      <div className="mb-8 border-b border-luxury-border pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-serif text-luxury-text font-bold">The Scent Formulary</h1>
-          <p className="text-sm text-luxury-text-muted mt-1">Explore ultra-premium formulations by the House of Veldet.</p>
-        </div>
-        <div className="flex items-center gap-4 self-start md:self-auto">
-          {/* Sort Selection */}
-          <select
-            value={sortParam}
-            onChange={(e) => handleFilterChange("sort", e.target.value)}
-            className="bg-white border border-luxury-border px-3 py-2 text-xs uppercase tracking-wider font-semibold focus:outline-none focus:border-luxury-gold"
-          >
-            <option value="featured">Featured Collections</option>
-            <option value="price-low">Price: Low to High</option>
-            <option value="price-high">Price: High to Low</option>
-            <option value="rating">Top Rated</option>
-            <option value="name">Alphabetical</option>
-          </select>
 
-          {/* Mobile filter toggle */}
-          <button
-            onClick={() => setShowFiltersMobile(!showFiltersMobile)}
-            className="lg:hidden flex items-center gap-2 border border-luxury-border px-4 py-2 text-xs uppercase tracking-wider font-semibold bg-white"
-          >
-            <SlidersHorizontal size={14} />
-            Filters
-          </button>
-        </div>
-      </div>
-
-      <div className="flex flex-col lg:flex-row gap-10">
-        {/* FILTERS COMPONENT */}
-        <aside className={`w-full lg:w-64 space-y-6 flex-shrink-0 ${showFiltersMobile ? "block" : "hidden lg:block"}`}>
+      <div className="flex flex-col lg:flex-row gap-10 mt-6">
+        {/* FILTERS SIDEBAR CARD */}
+        <aside className={`w-full lg:w-64 space-y-6 flex-shrink-0 bg-luxury-surface border border-luxury-border p-6 rounded-2xl luxury-shadow ${showFiltersMobile ? "block" : "hidden lg:block"}`}>
           <div className="flex items-center justify-between border-b border-luxury-border pb-3">
-            <span className="text-sm uppercase tracking-widest font-bold flex items-center gap-2 text-luxury-text">
-              <Filter size={16} />
-              Refine Scents
+            <span className="text-xs uppercase tracking-[0.2em] font-bold flex items-center gap-2 text-white">
+              <SlidersHorizontal size={14} className="text-luxury-gold" />
+              FILTERS
             </span>
             <button
               onClick={handleResetFilters}
-              className="text-xs text-luxury-gold hover:underline flex items-center gap-1 font-medium"
+              className="text-[10px] uppercase tracking-widest text-luxury-gold hover:underline flex items-center gap-1 font-semibold"
             >
-              <RotateCcw size={12} />
+              <RotateCcw size={10} />
               Reset
             </button>
           </div>
 
-          {/* Filter: Category */}
-          <div className="space-y-2">
-            <h4 className="text-xs uppercase tracking-widest font-semibold text-luxury-text">Scent Anthology</h4>
-            <div className="flex flex-col space-y-1.5">
-              <button
-                onClick={() => handleFilterChange("category", "")}
-                className={`text-left text-sm ${!categoryFilter ? "text-luxury-gold font-semibold" : "text-luxury-text-muted hover:text-luxury-text"}`}
-              >
-                All Anthologies
-              </button>
-              {categories.map(cat => (
-                <button
-                  key={cat.id}
-                  onClick={() => handleFilterChange("category", cat.slug)}
-                  className={`text-left text-sm ${categoryFilter === cat.slug ? "text-luxury-gold font-semibold" : "text-luxury-text-muted hover:text-luxury-text"}`}
-                >
-                  {cat.name}
-                </button>
-              ))}
+          {/* Categories Section */}
+          <div className="space-y-3">
+            <h4 className="text-[10px] uppercase tracking-widest font-bold text-luxury-text-muted">Categories</h4>
+            <div className="flex flex-col space-y-1">
+              {categories.map(cat => {
+                const isActive = (!categoryFilter && cat.slug === "all-essences") || categoryFilter === cat.slug;
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => handleFilterChange("category", cat.slug === "all-essences" ? "" : cat.slug)}
+                    className={`flex items-center justify-between text-xs py-2 px-3 rounded-md transition-colors ${
+                      isActive
+                        ? "text-luxury-gold bg-black/40 font-bold border border-luxury-border"
+                        : "text-luxury-text-muted hover:text-white"
+                    }`}
+                  >
+                    <span>{cat.name}</span>
+                    {isActive ? (
+                      <Layers size={12} className="text-luxury-gold" />
+                    ) : (
+                      <ChevronRight size={12} className="text-luxury-text-muted" />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Filter: Gender */}
-          <div className="space-y-2 border-t border-luxury-border/60 pt-4">
-            <h4 className="text-xs uppercase tracking-widest font-semibold text-luxury-text">Gender Affinity</h4>
+          <div className="space-y-3 border-t border-luxury-border/60 pt-4">
+            <h4 className="text-[10px] uppercase tracking-widest font-bold text-luxury-text-muted">Gender Affinity</h4>
             <div className="flex flex-col space-y-1.5">
               {["", "Men", "Women", "Unisex"].map(gen => (
                 <button
                   key={gen}
                   onClick={() => handleFilterChange("gender", gen)}
-                  className={`text-left text-sm ${genderFilter === gen ? "text-luxury-gold font-semibold" : "text-luxury-text-muted hover:text-luxury-text"}`}
+                  className={`text-left text-xs py-1 ${genderFilter === gen ? "text-luxury-gold font-bold" : "text-luxury-text-muted hover:text-white"}`}
                 >
-                  {gen === "" ? "Any Gender" : gen}
+                  {gen === "" ? "ALL GENDERS" : gen.toUpperCase()}
                 </button>
               ))}
             </div>
           </div>
 
           {/* Filter: Fragrance Family */}
-          <div className="space-y-2 border-t border-luxury-border/60 pt-4">
-            <h4 className="text-xs uppercase tracking-widest font-semibold text-luxury-text">Olfactory Family</h4>
+          <div className="space-y-3 border-t border-luxury-border/60 pt-4">
+            <h4 className="text-[10px] uppercase tracking-widest font-bold text-luxury-text-muted">Olfactory Family</h4>
             <div className="flex flex-col space-y-1.5">
               <button
                 onClick={() => handleFilterChange("family", "")}
-                className={`text-left text-sm ${!familyFilter ? "text-luxury-gold font-semibold" : "text-luxury-text-muted hover:text-luxury-text"}`}
+                className={`text-left text-xs py-1 ${!familyFilter ? "text-luxury-gold font-bold" : "text-luxury-text-muted hover:text-white"}`}
               >
-                All Families
+                ALL FAMILIES
               </button>
               {families.map(fam => (
                 <button
                   key={fam}
                   onClick={() => handleFilterChange("family", fam)}
-                  className={`text-left text-sm ${familyFilter === fam ? "text-luxury-gold font-semibold" : "text-luxury-text-muted hover:text-luxury-text"}`}
+                  className={`text-left text-xs py-1 ${familyFilter === fam ? "text-luxury-gold font-bold" : "text-luxury-text-muted hover:text-white"}`}
                 >
-                  {fam}
+                  {fam.toUpperCase()}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Filter: Sillage */}
-          <div className="space-y-2 border-t border-luxury-border/60 pt-4">
-            <h4 className="text-xs uppercase tracking-widest font-semibold text-luxury-text">Sillage projection</h4>
-            <div className="flex flex-col space-y-1.5">
-              <button
-                onClick={() => handleFilterChange("sillage", "")}
-                className={`text-left text-sm ${!sillageFilter ? "text-luxury-gold font-semibold" : "text-luxury-text-muted hover:text-luxury-text"}`}
-              >
-                Any Projection
-              </button>
-              {sillages.map(sil => (
-                <button
-                  key={sil}
-                  onClick={() => handleFilterChange("sillage", sil)}
-                  className={`text-left text-sm ${sillageFilter === sil ? "text-luxury-gold font-semibold" : "text-luxury-text-muted hover:text-luxury-text"}`}
-                >
-                  {sil}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Filter: Price Range */}
-          <div className="space-y-2 border-t border-luxury-border/60 pt-4">
-            <h4 className="text-xs uppercase tracking-widest font-semibold text-luxury-text">Pricing (PKR)</h4>
+          {/* Filter: Pricing */}
+          <div className="space-y-3 border-t border-luxury-border/60 pt-4">
+            <h4 className="text-[10px] uppercase tracking-widest font-bold text-luxury-text-muted">Pricing (PKR)</h4>
             <div className="flex flex-col space-y-1.5">
               {[
-                { label: "All Pricing", val: "" },
-                { label: "Under 10,000", val: "0-10000" },
+                { label: "ALL PRICING", val: "" },
+                { label: "UNDER 10,000", val: "0-10000" },
                 { label: "10,000 - 20,000", val: "10000-20000" },
-                { label: "Above 20,000", val: "20000-999999" }
+                { label: "ABOVE 20,000", val: "20000-999999" }
               ].map(pr => (
                 <button
                   key={pr.label}
                   onClick={() => handleFilterChange("price", pr.val)}
-                  className={`text-left text-sm ${priceFilter === pr.val ? "text-luxury-gold font-semibold" : "text-luxury-text-muted hover:text-luxury-text"}`}
+                  className={`text-left text-xs py-1 ${priceFilter === pr.val ? "text-luxury-gold font-bold" : "text-luxury-text-muted hover:text-white"}`}
                 >
                   {pr.label}
                 </button>
@@ -292,43 +252,60 @@ export default function ProductListing() {
           </div>
         </aside>
 
-        {/* PRODUCTS GRID */}
-        <div className="flex-grow">
+        {/* PRODUCTS AREA */}
+        <div className="flex-grow space-y-6">
+          {/* Controls header line: Search and showing counters */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-luxury-surface border border-luxury-border p-4 rounded-xl">
+            <form onSubmit={handleSearchSubmit} className="relative w-full sm:max-w-md">
+              <input
+                type="text"
+                placeholder="Search perfumes by name, category, olfactory notes..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                className="w-full bg-black text-white text-xs px-4 py-2.5 pl-10 rounded-full border border-luxury-border focus:outline-none focus:border-luxury-gold"
+              />
+              <Search size={14} className="absolute left-4 top-3 text-luxury-text-muted" />
+            </form>
+            <div className="text-[10px] uppercase tracking-widest font-bold text-luxury-gold">
+              SHOWING {filteredProducts.length} PERFUMES
+            </div>
+          </div>
+
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              {Array.from({ length: 6 }).map((_, i) => (
+              {Array.from({ length: 3 }).map((_, i) => (
                 <ProductCardSkeleton key={i} />
               ))}
             </div>
           ) : filteredProducts.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {filteredProducts.map(product => (
-                <div key={product.id} className="group border border-luxury-border/60 bg-white p-4 relative luxury-shadow luxury-shadow-hover transition-all flex flex-col justify-between">
+                <div key={product.id} className="group border border-luxury-border bg-luxury-surface p-4 relative luxury-shadow luxury-shadow-hover transition-all flex flex-col justify-between rounded-lg">
+                  {/* Gold Label tag */}
+                  <span className="absolute top-6 left-6 z-10 bg-luxury-gold/90 text-black text-[9px] uppercase tracking-widest font-extrabold px-2.5 py-1 rounded">
+                    {product.family === "Oud" ? "ARABIC" : product.gender === "Unisex" ? "UNISEX" : "LUXURY"}
+                  </span>
+
                   {/* Heart Toggle */}
                   <button
                     onClick={() => toggleWishlist(product)}
-                    className="absolute top-6 right-6 z-10 p-2 bg-white/80 backdrop-blur-md rounded-full text-luxury-text hover:text-red-600 transition-colors shadow-sm"
+                    className="absolute top-6 right-6 z-10 p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:text-red-500 transition-colors shadow-sm"
                     aria-label="Add to wishlist"
                   >
-                    <Heart size={18} fill={isInWishlist(product.id) ? "red" : "none"} className={isInWishlist(product.id) ? "text-red-600" : ""} />
+                    <Heart size={18} fill={isInWishlist(product.id) ? "red" : "none"} className={isInWishlist(product.id) ? "text-red-500" : ""} />
                   </button>
 
                   <div onClick={() => navigate(`/product/${product.slug}`)} className="cursor-pointer space-y-4">
-                    <div className="h-80 overflow-hidden relative bg-luxury-surface">
+                    <div className="h-80 overflow-hidden relative bg-black rounded-md">
                       <img
                         src={product.images[0]}
                         alt={product.name}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
-                      {product.salePrice && (
-                        <span className="absolute bottom-4 left-4 bg-luxury-gold text-white text-[10px] uppercase tracking-widest px-2.5 py-1 font-semibold">
-                          Sale
-                        </span>
-                      )}
                     </div>
                     <div className="text-center space-y-1 px-2">
                       <p className="text-xs text-luxury-text-muted uppercase tracking-wider">{product.family} • {product.volume}</p>
-                      <h3 className="text-base font-sans font-semibold text-luxury-text group-hover:text-luxury-gold transition-colors truncate">{product.name}</h3>
+                      <h3 className="text-base font-sans font-semibold text-white group-hover:text-luxury-gold transition-colors truncate">{product.name}</h3>
                       <div className="flex items-center justify-center gap-2">
                         {product.salePrice ? (
                           <>
@@ -336,7 +313,7 @@ export default function ProductListing() {
                             <span className="text-xs font-sans line-through text-luxury-text-muted">PKR {product.price.toLocaleString()}</span>
                           </>
                         ) : (
-                          <span className="text-sm font-sans font-bold text-luxury-text">PKR {product.price.toLocaleString()}</span>
+                          <span className="text-sm font-sans font-bold text-white">PKR {product.price.toLocaleString()}</span>
                         )}
                       </div>
                     </div>
@@ -346,13 +323,13 @@ export default function ProductListing() {
                     <button
                       onClick={() => addToCart(product, 1)}
                       disabled={!product.inStock}
-                      className="flex-grow bg-luxury-text hover:bg-luxury-gold text-white py-2.5 text-[10px] uppercase tracking-widest font-semibold transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+                      className="flex-grow bg-luxury-gold hover:bg-luxury-gold-hover text-black py-2.5 text-[10px] uppercase tracking-widest font-bold transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed rounded"
                     >
                       {product.inStock ? "Add to Cart" : "Out of Stock"}
                     </button>
                     <button
                       onClick={() => addToCompare(product)}
-                      className="px-3 border border-luxury-border text-luxury-text hover:bg-luxury-surface transition-colors"
+                      className="px-3 border border-luxury-border text-white hover:bg-black transition-colors rounded"
                       title="Compare product"
                     >
                       <GitCompare size={14} />

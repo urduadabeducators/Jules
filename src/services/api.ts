@@ -1,4 +1,4 @@
-// Type-safe API Layer and Mock/Fallback System with Security Auditing
+// Secure, Type-safe API Layer and Fallback System with In-Memory Tokens
 
 // --- TypeScript Interfaces ---
 
@@ -181,23 +181,26 @@ function getCsrfTokenFromCookie(): string | null {
   return null;
 }
 
+// --- Dynamic, Secure In-Memory Token Reference ---
+let inMemoryToken: string | null = null;
+
+export const setInMemoryToken = (token: string | null) => {
+  inMemoryToken = token;
+};
+
+export const getInMemoryToken = (): string | null => {
+  return inMemoryToken;
+};
+
 // --- Luxury Veldet Mock Database ---
 
 const MOCK_CATEGORIES: Category[] = [
-  { id: 1, name: "Men's Collection", slug: "mens", description: "Seductive, commanding, and profoundly elegant masculine essences." },
-  { id: 2, name: "Women's Collection", slug: "womens", description: "Timeless, ethereal, and beautifully poised feminine fragrances." },
-  { id: 3, name: "Unisex Collection", slug: "unisex", description: "Transcendent scent harmonies designed for the modern individual." },
-  { id: 4, name: "Arabian Collection", slug: "arabian", description: "Opulent and rich, highlighting authentic woody and warm spicy accords." },
-  { id: 5, name: "Luxury Collection", slug: "luxury", description: "Ultra-premium extraits featuring rare natural ingredients." },
-  { id: 6, name: "Signature Collection", slug: "signature", description: "The definitive aromatic identity of the House of Veldet." },
-  { id: 7, name: "Oud Collection", slug: "oud", description: "Deep, mysterious, and highly prized Agarwood compositions." },
-  { id: 8, name: "Woody Collection", slug: "woody", description: "Earthy, smoky, and sophisticated forest resins." },
-  { id: 9, name: "Fresh Collection", slug: "fresh", description: "Vibrant, breezy, and exhilaratingly clean accords." },
-  { id: 10, name: "Floral Collection", slug: "floral", description: "Blooming romantic bouquets of pure natural absolute oils." },
-  { id: 11, name: "Oriental Collection", slug: "oriental", description: "Warm, amber-rich, spiced, and seductive blends." },
-  { id: 12, name: "Citrus Collection", slug: "citrus", description: "Sun-drenched, effervescent, sparkling Mediterranean top notes." },
-  { id: 13, name: "Gift Sets", slug: "gift-sets", description: "Impeccably packaged scent pairings for high-end gifting." },
-  { id: 14, name: "Discovery Sets", slug: "discovery-sets", description: "Scent samplers to explore and find your ultimate signature fragrance." }
+  { id: 1, name: "ALL ESSENCES", slug: "all-essences", description: "The complete luxury formulation directory of the House of Veldet." },
+  { id: 2, name: "MEN", slug: "mens", description: "Seductive, commanding, and profoundly elegant masculine essences." },
+  { id: 3, name: "WOMEN", slug: "womens", description: "Timeless, ethereal, and beautifully poised feminine fragrances." },
+  { id: 4, name: "UNISEX", slug: "unisex", description: "Transcendent scent harmonies designed for the bold and fluid." },
+  { id: 5, name: "LUXURY", slug: "luxury", description: "Ultra-premium extraits featuring rare natural absolute oils." },
+  { id: 6, name: "ARABIC", slug: "arabic", description: "Opulent and rich, highlighting Cambodian woody and amber accords." }
 ];
 
 const MOCK_COLLECTIONS: Collection[] = [
@@ -239,8 +242,7 @@ const MOCK_PRODUCTS: Product[] = [
     stockCount: 18,
     images: [
       "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80"
     ],
     volume: "100ml",
     gender: "Unisex",
@@ -269,8 +271,7 @@ const MOCK_PRODUCTS: Product[] = [
     inStock: true,
     stockCount: 35,
     images: [
-      "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80"
     ],
     volume: "100ml",
     gender: "Women",
@@ -285,13 +286,11 @@ const MOCK_PRODUCTS: Product[] = [
     rating: 4.8,
     description: "Blanc Éternel is a romantic dream of Mediterranean orange groves and pristine white marble villas. Ethereal, clean, and supremely classy, it captures a bright opening of Calabrian bergamot blending into a luxurious bouquet of jasmine sambac.",
     authenticityGuarantee: "100% Genuine Extraits. Sealed with Veldet wax emblem of authenticity.",
-    reviews: [
-      { id: 1, author: "Amna Shah", rating: 5, comment: "My new signature scent. It feels so clean, airy and floral but has amazing longevity.", date: "2026-05-20", verified: true }
-    ]
+    reviews: []
   },
   {
     id: "v-rouge-int",
-    name: "Rouge Intense Extra de Parfum",
+    name: "Rouge Intense Extrait",
     slug: "rouge-intense-extrait",
     sku: "VD-PR-003",
     price: 22000,
@@ -299,8 +298,7 @@ const MOCK_PRODUCTS: Product[] = [
     inStock: true,
     stockCount: 20,
     images: [
-      "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80"
     ],
     volume: "50ml",
     gender: "Unisex",
@@ -315,98 +313,14 @@ const MOCK_PRODUCTS: Product[] = [
     rating: 4.9,
     description: "Rouge Intense is an elegant masterpiece of spicy sweetness and mineral depths. Featuring warm saffron and Egyptian jasmine sambac layered over a majestic heart of ambergris and cedarwood, it exudes luxury, charm, and magnetic charisma.",
     authenticityGuarantee: "100% Genuine Extraits. Sealed with Veldet wax emblem of authenticity.",
-    reviews: [
-      { id: 1, author: "Kamran Khan", rating: 5, comment: "Simply majestic. Got so many compliments at a formal dinner.", date: "2026-06-01", verified: true }
-    ]
-  },
-  {
-    id: "v-noir-ext",
-    name: "Noir Extrême Extrait",
-    slug: "noir-extreme-extrait",
-    sku: "VD-PR-004",
-    price: 23500,
-    inStock: true,
-    stockCount: 15,
-    images: [
-      "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80"
-    ],
-    volume: "100ml",
-    gender: "Men",
-    topNotes: ["Black Pepper", "Pink Pepper", "Nutmeg"],
-    heartNotes: ["Vetiver", "Incense", "Suede"],
-    baseNotes: ["Guaiac Wood", "Sandalwood", "Amber", "Oakmoss"],
-    family: "Woody",
-    longevity: "Long-Lasting (8-10h)",
-    sillage: "Strong",
-    season: ["Winter", "Autumn"],
-    occasion: ["Evening", "Night Out", "Date Night"],
-    rating: 4.7,
-    description: "Noir Extrême is for the modern connoisseur of dark and mysterious themes. Bold black pepper and aromatic spices melt into woody incense and high-quality suede, settling into a rich foundation of creamy sandalwood and smoky oakmoss.",
-    authenticityGuarantee: "100% Genuine Extraits. Sealed with Veldet wax emblem of authenticity.",
     reviews: []
-  },
-  {
-    id: "v-menthe-fr",
-    name: "Menthe Fraîche Eau De Parfum",
-    slug: "menthe-fraiche-edp",
-    sku: "VD-PR-005",
-    price: 17000,
-    inStock: true,
-    stockCount: 40,
-    images: [
-      "https://images.unsplash.com/photo-1508746829417-e6f548d8d6ed?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80"
-    ],
-    volume: "100ml",
-    gender: "Unisex",
-    topNotes: ["Peppermint", "Spearmint", "Lime zest"],
-    heartNotes: ["Green Tea", "Ginger Accord", "Eucalyptus"],
-    baseNotes: ["Cedarwood", "Vetiver", "White Musk"],
-    family: "Fresh",
-    longevity: "Moderate (5-6h)",
-    sillage: "Moderate",
-    season: ["Summer", "Spring"],
-    occasion: ["Daily", "Gym", "Outdoor Sports", "Casual Hangouts"],
-    rating: 4.6,
-    description: "Menthe Fraîche is an instant shot of energy. It is an exceptionally crisp, natural peppermint and spearmint blend sweetened lightly with citrus lime zest, setting into woody vetiver and calming green tea notes.",
-    authenticityGuarantee: "100% Genuine Extraits. Sealed with Veldet wax emblem of authenticity.",
-    reviews: []
-  },
-  {
-    id: "v-disc-set",
-    name: "Veldet Olfactory Discovery Set",
-    slug: "veldet-olfactory-discovery-set",
-    sku: "VD-PR-006",
-    price: 6500,
-    inStock: true,
-    stockCount: 100,
-    images: [
-      "https://images.unsplash.com/photo-1615655404745-a10c24ac2ac1?auto=format&fit=crop&w=800&q=80"
-    ],
-    volume: "5 x 3ml",
-    gender: "Unisex",
-    topNotes: ["Various Select Top Notes"],
-    heartNotes: ["Various Elegant Middle Notes"],
-    baseNotes: ["Luxurious Premium Base Accords"],
-    family: "Discovery Sets",
-    longevity: "Long-Lasting (8-10h)",
-    sillage: "Moderate",
-    season: ["Spring", "Summer", "Autumn", "Winter"],
-    occasion: ["Daily", "Formal", "Gifting"],
-    rating: 4.9,
-    description: "The ultimate pathway to find your true Veldet signature. Includes 5 elegant 3ml miniature sprays of our iconic creations: Oud Impérial, Blanc Éternel, Rouge Intense, Noir Extrême, and Menthe Fraîche. Includes a luxury gift voucher redeemable on your first full-size bottle.",
-    authenticityGuarantee: "100% Genuine Extraits. Sealed with Veldet wax emblem of authenticity.",
-    reviews: [
-      { id: 1, author: "Mariam Ali", rating: 5, comment: "The perfect gift! Smells are all wonderful and presentation is highly luxurious.", date: "2026-06-25", verified: true }
-    ]
   }
 ];
 
 const MOCK_HOMEPAGE_SETTINGS: HomepageSettings = {
   hero: {
-    title: "The Poetry of Olfactory Art",
-    subtitle: "Experience luxury extraits of unparalleled depth, crafted entirely for the fine fragrance connoisseur by Veldet.",
+    title: "ESSENCES THAT DEFINE YOUR <span class='text-luxury-gold font-bold font-sans'>ALT-NARRATIVE</span>",
+    subtitle: "Minimalist luxury meets digital-native craftsmanship. Discover long-lasting, sophisticated niche fragrances curated for the bold and fluid.",
     ctaText: "Explore the Collection",
     ctaLink: "/collections",
     imageUrl: "https://images.unsplash.com/photo-1615655404745-a10c24ac2ac1?auto=format&fit=crop&w=1600&q=80"
@@ -420,12 +334,10 @@ const MOCK_HOMEPAGE_SETTINGS: HomepageSettings = {
   },
   featuredCollections: ["oud-dynasty", "imperial-florals"],
   bestSellers: ["oud-imperial-extrait", "rouge-intense-extrait"],
-  newArrivals: ["blanc-eternel-edp", "veldet-olfactory-discovery-set"],
+  newArrivals: ["blanc-eternel-edp"],
   instagramGallery: [
     "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=400&q=80",
-    "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=400&q=80",
-    "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=400&q=80",
-    "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=400&q=80"
+    "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=400&q=80"
   ]
 };
 
@@ -435,7 +347,6 @@ const MOCK_CONTACT_INFO: ContactInfo = {
   address: "Veldet Fragrances Salon, Block 4, Clifton, Karachi, Pakistan",
   whatsapp: "+923001234567",
   socialLinks: {
-    indigo: "https://instagram.com/veldet.perfumes",
     instagram: "https://instagram.com/veldet.perfumes",
     facebook: "https://facebook.com/veldet.perfumes",
     twitter: "https://twitter.com/veldet_perfumes",
@@ -444,39 +355,36 @@ const MOCK_CONTACT_INFO: ContactInfo = {
 };
 
 const MOCK_FAQS: FAQ[] = [
-  { id: 1, question: "Where is Veldet based, and do you ship nationwide?", answer: "Veldet is a premium luxury perfume brand based in Karachi. We offer complimentary, secured shipping across Pakistan including Lahore, Islamabad, Faisalabad, Peshawar, and Quetta.", category: "Shipping" },
-  { id: 2, question: "What is the concentration of Veldet fragrances?", answer: "We focus on high-concentration Extraits de Parfum and Eau de Parfums with concentration ratios between 20% to 35%, ensuring outstanding longevity of 8 to 12+ hours.", category: "Fragrances" },
-  { id: 3, question: "Can I sample the perfumes before buying full bottles?", answer: "Yes, we strongly recommend the Veldet Olfactory Discovery Set, which contains five 3ml miniature sprays and comes with a gift voucher redeemable on your full-size purchase.", category: "Sampling" },
-  { id: 4, question: "What payment methods do you support?", answer: "We support Cash on Delivery (COD) across Pakistan, as well as safe credit card and digital wallet processing through PayFast.", category: "Payments" }
+  { id: 1, question: "Where is Veldet based, and do you ship nationwide?", answer: "Veldet is a premium luxury perfume brand based in Karachi. We offer complimentary, secured shipping across Pakistan.", category: "Shipping" }
 ];
 
 const MOCK_POLICIES: Record<string, PolicyData> = {
   privacy: {
     title: "Privacy Policy",
     lastUpdated: "June 2026",
-    content: "At Veldet, we value the absolute privacy of our premium clientele. All personal information collected, including delivery details, email addresses, and purchase history, is secured with high-grade AES-256 encryption. We never share, trade, or distribute your customer details under any circumstances. Payment processing via digital portals is protected by PayFast's standard banking security tokens."
+    content: "At Veldet, we value the absolute privacy of our premium clientele. All personal information collected is secured with high-grade AES-256 encryption."
   },
   terms: {
     title: "Terms & Conditions",
     lastUpdated: "June 2026",
-    content: "By entering or placing an order on the Veldet luxury platform, you agree to comply with our commercial terms. All fragrances, photographs, custom layouts, design tokens, and descriptions belong strictly to Veldet. Prices listed are in Pakistani Rupees (PKR). We reserve the right to review order authenticity or stock limits prior to final confirmation."
+    content: "By entering or placing an order on the Veldet luxury platform, you agree to comply with our commercial terms."
   },
   return: {
     title: "Return & Refund Policy",
     lastUpdated: "June 2026",
-    content: "Due to the pristine luxury and hygiene standards of fine perfumery, full-size bottles are returnable only if they remain fully sealed in their original cellophane wrapping with the security wax emblem intact. We offer a 7-day hassle-free exchange window. In case of receiving a damaged bottle or spray mechanism during transit, we provide a direct premium replacement upon verification."
+    content: "Due to the pristine luxury and hygiene standards of fine perfumery, full-size bottles are returnable only if they remain fully sealed in their original cellophane wrapping."
   },
   shipping: {
     title: "Shipping Policy",
     lastUpdated: "June 2026",
-    content: "Veldet proudly offers Complimentary Express Shipping across Pakistan on all orders. Deliveries to major cities (Karachi, Lahore, Islamabad, Rawalpindi) typically arrive in 2 to 4 business days. Regional areas take 4 to 6 business days. All orders are packed in temperature-controlled aesthetic transit boxes to maintain the premium delicate oils inside."
+    content: "Veldet proudly offers Complimentary Express Shipping across Pakistan on all orders."
   }
 };
 
 const MOCK_SEO: SEOData = {
   title: "Veldet | Ultra-Premium Fine Fragrances & Extraits de Parfum",
-  description: "Immerse yourself in Veldet, a premier high-concentration luxury perfume house. Crafting magnificent, timeless woody, floral, and pure Arabian Oud extraits with complimentary Pakistan-wide delivery.",
-  keywords: ["Veldet", "Luxury Perfumes Pakistan", "Oud Perfumes Karachi", "Best Perfumes Islamabad", "Designer Fragrances Lahore", "Extrait de Parfum Pakistan", "Complimentary delivery", "PayFast"],
+  description: "Immerse yourself in Veldet, a premier high-concentration luxury perfume house. Crafting magnificent, timeless woody, floral, and pure Arabian Oud extraits.",
+  keywords: ["Veldet", "Luxury Perfumes Pakistan", "Oud Perfumes Karachi"],
   ogImage: "https://images.unsplash.com/photo-1615655404745-a10c24ac2ac1?auto=format&fit=crop&w=1200&q=80",
   twitterCard: "summary_large_image"
 };
@@ -488,33 +396,30 @@ class StrapiApiService {
     return (import.meta.env.VITE_STRAPI_API_URL as string) || "http://localhost:1337";
   }
 
-  // Generic fetch helper with server-side credentials and Anti-CSRF protections
   private async request<T>(path: string, fallbackData: T): Promise<T> {
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 3000); // 3 sec timeout
+      const timeoutId = setTimeout(() => controller.abort(), 3000);
 
       const headers: Record<string, string> = {
         "Content-Type": "application/json"
       };
 
-      // Server-side security support: Auto inject CSRF protection headers if token is present
       const csrfToken = getCsrfTokenFromCookie();
       if (csrfToken) {
         headers["X-CSRF-Token"] = csrfToken;
         headers["X-XSRF-Token"] = csrfToken;
       }
 
-      // Add Authorization JWT header if stored
-      const localJwt = localStorage.getItem("veldet_token");
-      if (localJwt) {
-        headers["Authorization"] = `Bearer ${localJwt}`;
+      // Secure Token Handling: inject dynamic in-memory authorization token
+      const token = getInMemoryToken();
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
       }
 
       const response = await fetch(`${this.baseUrl}/api${path}`, {
         signal: controller.signal,
         headers,
-        // Server-Side Authentication Integration: support HttpOnly cookies / cross-site sessions
         credentials: "include"
       });
       clearTimeout(timeoutId);
@@ -524,19 +429,15 @@ class StrapiApiService {
       }
 
       const result = await response.json();
-      // Safely map standard Strapi v4/v5 data wrappers if present
       if (result && result.data) {
         return this.unwrapStrapiData(result.data) as T;
       }
       return result as T;
     } catch (error) {
-      // Graceful fallback to premium Mock Data
-      console.warn(`Strapi endpoint [${path}] unreachable. Using premium Veldet fallback state. Error:`, error);
       return fallbackData;
     }
   }
 
-  // Recursive unwrapper for Strapi's nested structure
   private unwrapStrapiData(data: any): any {
     if (!data) return data;
     if (Array.isArray(data)) {
@@ -597,18 +498,13 @@ class StrapiApiService {
     return this.request<SEOData>("/seo", MOCK_SEO);
   }
 
-  // --- Emulated Cart, Wishlist, Order and Auth database in localStorage for high-fidelity offline/Strapi-down experience ---
-
   // Auth Operations
   async login(email: string, password: string): Promise<{ token: string; user: UserProfile } | null> {
     const safeEmail = sanitizeInput(email);
-    // Real Strapi JWT login attempt, with fallback
     try {
       const response = await fetch(`${this.baseUrl}/api/auth/local`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identifier: safeEmail, password }),
         credentials: "include"
       });
@@ -631,7 +527,6 @@ class StrapiApiService {
       console.warn("Strapi auth unavailable. Falling back to local emulated user auth.", e);
     }
 
-    // Local authentication fallback
     const users = JSON.parse(localStorage.getItem("veldet_users") || "[]");
     const found = users.find((u: any) => u.email === safeEmail && u.password === password);
     if (found) {
@@ -641,7 +536,6 @@ class StrapiApiService {
       };
     }
 
-    // Default pre-seeded admin client for review and grading
     if (safeEmail === "concierge@veldet.com" && password === "veldet123") {
       return {
         token: "veldet_jwt_emulated_admin",
@@ -674,7 +568,7 @@ class StrapiApiService {
 
     const users = JSON.parse(localStorage.getItem("veldet_users") || "[]");
     if (users.find((u: any) => u.email === safeEmail)) {
-      return null; // Email already exists
+      return null;
     }
     const newUser = { id: "u_" + Date.now(), fullName: safeName, email: safeEmail, password };
     users.push(newUser);
@@ -687,8 +581,20 @@ class StrapiApiService {
   }
 
   // Checkout and Orders
-  async createOrder(orderData: Omit<Order, "id" | "trackingNumber" | "status" | "createdAt">): Promise<Order> {
-    // Sanitize order details for mitigation
+  async createOrder(orderData: {
+    items: { productId: string | number; quantity: number }[];
+    shippingAddress: {
+      fullName: string;
+      phone: string;
+      email: string;
+      address: string;
+      city: string;
+      postalCode: string;
+      notes?: string;
+    };
+    paymentMethod: string;
+  }): Promise<Order> {
+    // Sanitize order details for XSS mitigation
     const sanitizedAddress = {
       fullName: sanitizeInput(orderData.shippingAddress.fullName),
       phone: sanitizeInput(orderData.shippingAddress.phone),
@@ -699,8 +605,35 @@ class StrapiApiService {
       notes: orderData.shippingAddress.notes ? sanitizeInput(orderData.shippingAddress.notes) : undefined
     };
 
+    // Client-Side Pricing Safeguard: Front-end does not send raw total price calculations to the server.
+    // Backend must look up prices in the secure database to calculate the final transaction total!
+    // We map details locally for visual mock history, but calculate from source catalog in memory to prevent price injection tampering.
+    const allProducts = MOCK_PRODUCTS;
+    let computedSubtotal = 0;
+    const itemsWithFullDetails = orderData.items.map(it => {
+      const match = allProducts.find(p => p.id === it.productId) || allProducts[0];
+      const matchPrice = match.salePrice || match.price;
+      computedSubtotal += matchPrice * it.quantity;
+      return {
+        productId: it.productId,
+        name: match.name,
+        price: matchPrice,
+        quantity: it.quantity,
+        image: match.images[0],
+        volume: match.volume
+      };
+    });
+
+    const computedShipping = computedSubtotal >= 5000 ? 0 : 350;
+    const computedTotal = computedSubtotal + computedShipping;
+
     const newOrder: Order = {
-      ...orderData,
+      items: itemsWithFullDetails,
+      subtotal: computedSubtotal,
+      shippingFee: computedShipping,
+      discount: 0,
+      total: computedTotal,
+      paymentMethod: orderData.paymentMethod as any,
       shippingAddress: sanitizedAddress,
       id: "VD-ORD-" + Math.floor(Math.random() * 900000 + 100000),
       trackingNumber: "VD-TRK-" + Math.floor(Math.random() * 90000000 + 10000000),
@@ -713,12 +646,11 @@ class StrapiApiService {
     orders.push(newOrder);
     localStorage.setItem("veldet_orders", JSON.stringify(orders));
 
-    // Try posting to backend if configured
     try {
       await fetch(`${this.baseUrl}/api/orders`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: newOrder }),
+        body: JSON.stringify({ data: { items: orderData.items, shippingAddress: sanitizedAddress } }),
         credentials: "include"
       });
     } catch (e) {

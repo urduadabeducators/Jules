@@ -8,18 +8,18 @@ export default {
     extend: {
       colors: {
         luxury: {
-          gold: "#9C7A3C",
-          "gold-hover": "#806028",
-          bg: "#FCFAF7",
-          surface: "#F7F4EF",
-          border: "#E8E3DA",
-          text: "#1C1917",
-          "text-muted": "#706A62"
+          gold: "#D4AF37",
+          "gold-hover": "#C5A880",
+          bg: "#0A0A0B",
+          surface: "#121214",
+          border: "#1F1F23",
+          text: "#FFFFFF",
+          "text-muted": "#A1A1AA"
         }
       },
       fontFamily: {
         serif: ["'Playfair Display'", "serif"],
-        sans: ["'Inter'", "sans-serif"],
+        sans: ["'Inter'", "'Montserrat'", "sans-serif"],
       },
     },
   },

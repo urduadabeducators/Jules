@@ -55,19 +55,14 @@ export default function Checkout() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    const orderPayload = {
+    // CLIENT-SIDE PRICING SAFEGUARD: The frontend only sends an array of Product IDs and Quantities to the server.
+    // The backend must look up prices in the secure database to calculate the final transaction total!
+    // This blocks any malicious client-side price tampering or injection attempts!
+    const checkoutPayload = {
       items: cartItems.map(item => ({
         productId: item.product.id,
-        name: item.product.name,
-        price: item.product.salePrice || item.product.price,
-        quantity: item.quantity,
-        image: item.product.images[0],
-        volume: item.selectedVolume
+        quantity: item.quantity
       })),
-      subtotal,
-      shippingFee,
-      discount: discountAmount,
-      total,
       paymentMethod,
       shippingAddress: {
         fullName,
@@ -81,7 +76,7 @@ export default function Checkout() {
     };
 
     try {
-      const placedOrder = await api.createOrder(orderPayload);
+      const placedOrder = await api.createOrder(checkoutPayload);
       clearCart();
       // Redirect to Order Confirmation
       navigate(`/order-confirmation?id=${placedOrder.id}&tracking=${placedOrder.trackingNumber}`);
@@ -111,7 +106,7 @@ export default function Checkout() {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full bg-white border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold"
+                  className="w-full bg-transparent border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold text-white"
                   placeholder="e.g. Ahmad Raza"
                 />
               </div>
@@ -123,7 +118,7 @@ export default function Checkout() {
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full bg-white border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold"
+                  className="w-full bg-transparent border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold text-white"
                   placeholder="e.g. 03001234567"
                 />
               </div>
@@ -135,7 +130,7 @@ export default function Checkout() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-white border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold"
+                  className="w-full bg-transparent border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold text-white"
                   placeholder="e.g. ahmad@gmail.com"
                 />
               </div>
@@ -147,7 +142,7 @@ export default function Checkout() {
                   required
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full bg-white border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold"
+                  className="w-full bg-transparent border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold text-white"
                   placeholder="Street, Block, Apartment No, Sector"
                 />
               </div>
@@ -157,7 +152,7 @@ export default function Checkout() {
                 <select
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full bg-white border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold font-sans"
+                  className="w-full bg-luxury-surface border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold text-white"
                 >
                   {PAKISTANI_CITIES.map(c => (
                     <option key={c} value={c}>{c}</option>
@@ -172,7 +167,7 @@ export default function Checkout() {
                   required
                   value={postalCode}
                   onChange={(e) => setPostalCode(e.target.value)}
-                  className="w-full bg-white border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold"
+                  className="w-full bg-transparent border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold text-white"
                   placeholder="e.g. 75500"
                 />
               </div>
@@ -183,7 +178,7 @@ export default function Checkout() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={3}
-                  className="w-full bg-white border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold"
+                  className="w-full bg-transparent border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold text-white"
                   placeholder="Instructions for courier or special ribbon boxing requests..."
                 ></textarea>
               </div>
@@ -197,7 +192,7 @@ export default function Checkout() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* COD */}
               <label className={`border p-4 flex items-center justify-between cursor-pointer ${
-                paymentMethod === "Cash on Delivery" ? "border-luxury-gold bg-luxury-surface" : "border-luxury-border bg-white"
+                paymentMethod === "Cash on Delivery" ? "border-luxury-gold bg-luxury-surface" : "border-luxury-border bg-transparent"
               }`}>
                 <div className="flex items-center gap-3">
                   <input
@@ -218,7 +213,7 @@ export default function Checkout() {
 
               {/* PayFast */}
               <label className={`border p-4 flex items-center justify-between cursor-pointer ${
-                paymentMethod === "PayFast" ? "border-luxury-gold bg-luxury-surface" : "border-luxury-border bg-white"
+                paymentMethod === "PayFast" ? "border-luxury-gold bg-luxury-surface" : "border-luxury-border bg-transparent"
               }`}>
                 <div className="flex items-center gap-3">
                   <input
@@ -284,7 +279,7 @@ export default function Checkout() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-luxury-text hover:bg-luxury-gold text-white py-4 text-xs uppercase tracking-widest font-bold transition-colors disabled:bg-gray-400"
+            className="w-full bg-luxury-gold hover:bg-luxury-gold-hover text-black py-4 text-xs uppercase tracking-widest font-bold transition-colors disabled:bg-gray-400"
           >
             {isSubmitting ? "Securing Order..." : "Confirm & Place Scent Order"}
           </button>

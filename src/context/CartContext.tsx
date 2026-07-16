@@ -113,17 +113,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCoupon(null);
   };
 
-  // Calculations
+  // Calculations (used strictly for visual estimation on client side)
   const subtotal = cartItems.reduce((acc, item) => {
     const itemPrice = item.product.salePrice || item.product.price;
     return acc + itemPrice * item.quantity;
   }, 0);
 
   const discountAmount = coupon ? Math.round(subtotal * (coupon.discountPercentage / 100)) : 0;
-
-  // Complimentary delivery nationwide above 5000 PKR, else flat 350 PKR
   const shippingFee = subtotal === 0 ? 0 : subtotal >= 5000 ? 0 : 350;
-
   const total = subtotal - discountAmount + shippingFee;
 
   return (

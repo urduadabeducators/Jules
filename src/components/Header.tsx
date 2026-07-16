@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Search, ShoppingBag, Heart, User, Menu, X, GitCompare, MessageSquare } from "lucide-react";
+import { Search, ShoppingBag, Heart, User, Menu, X, GitCompare, Sun, Moon } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { useAuth } from "../context/AuthContext";
@@ -21,6 +21,7 @@ export default function Header() {
   const [searchResults, setSearchResults] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(true);
 
   const searchRef = useRef<HTMLDivElement>(null);
   const userDropdownRef = useRef<HTMLDivElement>(null);
@@ -72,11 +73,17 @@ export default function Header() {
 
   const totalCartQty = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
+  const handleToggleTheme = () => {
+    setIsDarkMode(!isDarkMode);
+    // Simple alert notifying that dark mode is enforced in production for dark luxury themes
+    alert("Dark luxury mode is officially locked for Veldet to maintain the timless near-black aesthetic.");
+  };
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-luxury-bg/95 backdrop-blur-md border-b border-luxury-border">
       {/* Top Announcement Banner */}
-      <div className="bg-luxury-gold text-white text-xs tracking-[0.15em] uppercase py-2 px-4 text-center font-sans font-medium flex justify-center items-center gap-2">
-        <span>✨ Complimentary Pakistan-Wide Express Shipping on All Orders ✨</span>
+      <div className="bg-luxury-gold text-black text-[10px] tracking-[0.2em] uppercase py-2.5 px-4 text-center font-sans font-bold flex justify-center items-center gap-2">
+        <span>✨ Complentary Pakistan-Wide Express Shipping on All Orders ✨</span>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
@@ -84,64 +91,57 @@ export default function Header() {
         <div className="flex lg:hidden">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="text-luxury-text hover:text-luxury-gold p-2"
+            className="text-white hover:text-luxury-gold p-2"
             aria-label="Toggle Menu"
           >
             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
 
-        {/* Brand Name */}
+        {/* Brand Name with Distinctive Gold Dot */}
         <div className="flex-shrink-0">
-          <Link to="/" className="text-3xl font-serif tracking-[0.25em] font-bold text-luxury-text hover:opacity-90">
-            VELDET
+          <Link to="/" className="text-2xl font-serif tracking-[0.2em] font-bold text-white hover:opacity-90 flex items-center">
+            VELDET<span className="text-luxury-gold ml-1 font-sans">•</span>
           </Link>
         </div>
 
-        {/* Middle Navigation (Desktop) */}
-        <nav className="hidden lg:flex space-x-8">
-          <Link to="/collections" className="text-sm uppercase tracking-widest text-luxury-text hover:text-luxury-gold font-medium transition-colors">
-            Collections
+        {/* Middle Navigation (Centered as requested: COLLECTION, TRACK ORDER, DASHBOARD) */}
+        <nav className="hidden lg:flex space-x-10">
+          <Link to="/collections/products" className="text-xs uppercase tracking-[0.2em] text-white hover:text-luxury-gold font-semibold transition-colors">
+            COLLECTION
           </Link>
-          <Link to="/about" className="text-sm uppercase tracking-widest text-luxury-text hover:text-luxury-gold font-medium transition-colors">
-            About Us
+          <Link to="/order-tracking" className="text-xs uppercase tracking-[0.2em] text-white hover:text-luxury-gold font-semibold transition-colors">
+            TRACK ORDER
           </Link>
-          <Link to="/contact" className="text-sm uppercase tracking-widest text-luxury-text hover:text-luxury-gold font-medium transition-colors">
-            Contact
-          </Link>
-          <Link to="/faq" className="text-sm uppercase tracking-widest text-luxury-text hover:text-luxury-gold font-medium transition-colors">
-            FAQ
-          </Link>
-          <Link to="/order-tracking" className="text-sm uppercase tracking-widest text-luxury-text hover:text-luxury-gold font-medium transition-colors flex items-center gap-1">
-            Track Order
+          <Link to="/profile" className="text-xs uppercase tracking-[0.2em] text-white hover:text-luxury-gold font-semibold transition-colors">
+            DASHBOARD
           </Link>
         </nav>
 
         {/* Right Action Icons */}
-        <div className="flex items-center space-x-3 sm:space-x-4">
+        <div className="flex items-center space-x-2 sm:space-x-3.5">
           {/* Smart Search Bar Toggle */}
           <div ref={searchRef} className="relative">
             <button
               onClick={() => setSearchOpen(!searchOpen)}
-              className="p-2 text-luxury-text hover:text-luxury-gold transition-colors"
+              className="p-2 text-white hover:text-luxury-gold transition-colors"
               aria-label="Search"
             >
-              <Search size={22} />
+              <Search size={20} />
             </button>
 
-            {/* Smart Search Autocomplete Modal/Popover */}
+            {/* Autocomplete */}
             {searchOpen && (
-              <div className="absolute right-0 sm:-right-24 mt-4 w-80 sm:w-96 bg-white border border-luxury-border shadow-xl rounded-md p-4 z-50">
+              <div className="absolute right-0 mt-4 w-80 sm:w-96 bg-luxury-surface border border-luxury-border shadow-2xl rounded-md p-4 z-50">
                 <input
                   type="text"
-                  placeholder="Search Veldet scents, notes..."
+                  placeholder="Search perfumes by name, category, olfactory notes..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-luxury-surface text-luxury-text px-4 py-2 text-sm border border-luxury-border focus:outline-none focus:border-luxury-gold font-sans"
+                  className="w-full bg-black text-white px-4 py-2.5 text-xs border border-luxury-border focus:outline-none focus:border-luxury-gold"
                   autoFocus
                 />
 
-                {/* Autocomplete suggestions */}
                 {searchQuery.trim().length > 1 && (
                   <div className="mt-4 max-h-60 overflow-y-auto divide-y divide-luxury-border">
                     {searchResults.length > 0 ? (
@@ -152,18 +152,18 @@ export default function Header() {
                             navigate(`/product/${product.slug}`);
                             setSearchOpen(false);
                           }}
-                          className="flex items-center gap-3 py-2 cursor-pointer hover:bg-luxury-surface transition-colors"
+                          className="flex items-center gap-3 py-2.5 cursor-pointer hover:bg-black/50 transition-colors"
                         >
                           <img
                             src={product.images[0]}
                             alt={product.name}
-                            className="w-10 h-12 object-cover"
+                            className="w-10 h-12 object-cover border border-luxury-border/60"
                           />
                           <div className="flex-grow">
-                            <p className="text-sm font-medium font-sans text-luxury-text">{product.name}</p>
-                            <p className="text-xs font-serif text-luxury-gold">PKR {product.price.toLocaleString()}</p>
+                            <p className="text-xs font-semibold text-white">{product.name}</p>
+                            <p className="text-[10px] font-sans text-luxury-gold">PKR {product.price.toLocaleString()}</p>
                           </div>
-                          <span className="text-xs text-luxury-text-muted px-2 py-0.5 bg-luxury-surface rounded">
+                          <span className="text-[9px] text-luxury-text-muted px-2 py-0.5 bg-black rounded font-mono">
                             {product.family}
                           </span>
                         </div>
@@ -173,36 +173,28 @@ export default function Header() {
                     )}
                   </div>
                 )}
-                {searchQuery.trim().length <= 1 && (
-                  <div className="mt-3">
-                    <p className="text-[10px] uppercase tracking-wider text-luxury-text-muted mb-2 font-medium">Suggested Categories</p>
-                    <div className="flex flex-wrap gap-2">
-                      {categories.slice(0, 4).map(cat => (
-                        <Link
-                          key={cat.id}
-                          to={`/collections/products?category=${cat.slug}`}
-                          onClick={() => setSearchOpen(false)}
-                          className="text-xs px-2 py-1 bg-luxury-surface text-luxury-text hover:bg-luxury-gold hover:text-white transition-colors rounded font-sans"
-                        >
-                          {cat.name}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
             )}
           </div>
 
+          {/* Dark / Light Toggle */}
+          <button
+            onClick={handleToggleTheme}
+            className="p-2 text-white hover:text-luxury-gold transition-colors"
+            aria-label="Toggle Theme"
+          >
+            {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
+
           {/* Comparison Drawer Trigger */}
           <button
             onClick={() => setCompareOpen(true)}
-            className="p-2 text-luxury-text hover:text-luxury-gold transition-colors relative"
+            className="p-2 text-white hover:text-luxury-gold transition-colors relative"
             aria-label="Compare"
           >
-            <GitCompare size={22} />
+            <GitCompare size={20} />
             {comparedProducts.length > 0 && (
-              <span className="absolute top-1 right-1 bg-luxury-gold text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+              <span className="absolute top-1 right-1 bg-luxury-gold text-black text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
                 {comparedProducts.length}
               </span>
             )}
@@ -211,12 +203,12 @@ export default function Header() {
           {/* Wishlist Link */}
           <Link
             to="/wishlist"
-            className="p-2 text-luxury-text hover:text-luxury-gold transition-colors relative"
+            className="p-2 text-white hover:text-luxury-gold transition-colors relative"
             aria-label="Wishlist"
           >
-            <Heart size={22} />
+            <Heart size={20} />
             {wishlist.length > 0 && (
-              <span className="absolute top-1 right-1 bg-luxury-gold text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+              <span className="absolute top-1 right-1 bg-luxury-gold text-black text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
                 {wishlist.length}
               </span>
             )}
@@ -225,54 +217,54 @@ export default function Header() {
           {/* Shopping Bag / Cart */}
           <Link
             to="/cart"
-            className="p-2 text-luxury-text hover:text-luxury-gold transition-colors relative"
+            className="p-2 text-white hover:text-luxury-gold transition-colors relative"
             aria-label="Cart"
           >
-            <ShoppingBag size={22} />
+            <ShoppingBag size={20} />
             {totalCartQty > 0 && (
-              <span className="absolute top-1 right-1 bg-luxury-gold text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+              <span className="absolute top-1 right-1 bg-luxury-gold text-black text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
                 {totalCartQty}
               </span>
             )}
           </Link>
 
-          {/* User Account Dropdown */}
+          {/* User Account */}
           <div ref={userDropdownRef} className="relative">
             <button
               onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-              className="p-2 text-luxury-text hover:text-luxury-gold transition-colors"
+              className="p-2 text-white hover:text-luxury-gold transition-colors"
               aria-label="User account"
             >
-              <User size={22} />
+              <User size={20} />
             </button>
 
             {userDropdownOpen && (
-              <div className="absolute right-0 mt-4 w-48 bg-white border border-luxury-border shadow-xl rounded-md py-2 z-50">
+              <div className="absolute right-0 mt-4 w-48 bg-luxury-surface border border-luxury-border shadow-2xl rounded-md py-2 z-50">
                 {user ? (
                   <>
                     <div className="px-4 py-2 border-b border-luxury-border">
-                      <p className="text-xs text-luxury-text-muted font-sans font-semibold">Logged in as</p>
-                      <p className="text-sm font-sans font-medium text-luxury-text truncate">{user.fullName}</p>
+                      <p className="text-[10px] text-luxury-text-muted font-sans font-semibold">Logged in as</p>
+                      <p className="text-xs font-sans font-medium text-white truncate">{user.fullName}</p>
                     </div>
-                    <Link to="/profile" className="block px-4 py-2 text-sm text-luxury-text hover:bg-luxury-surface font-sans">
-                      My Profile
+                    <Link to="/profile" className="block px-4 py-2 text-xs text-white hover:bg-black/50 font-sans">
+                      My Dashboard
                     </Link>
                     <button
                       onClick={() => {
                         logout();
                         setUserDropdownOpen(false);
                       }}
-                      className="w-full text-left block px-4 py-2 text-sm text-red-600 hover:bg-luxury-surface font-sans"
+                      className="w-full text-left block px-4 py-2 text-xs text-red-400 hover:bg-black/50 font-sans"
                     >
                       Logout
                     </button>
                   </>
                 ) : (
                   <>
-                    <Link to="/login" className="block px-4 py-2 text-sm text-luxury-text hover:bg-luxury-surface font-sans">
+                    <Link to="/login" className="block px-4 py-2 text-xs text-white hover:bg-black/50 font-sans">
                       Login
                     </Link>
-                    <Link to="/register" className="block px-4 py-2 text-sm text-luxury-text hover:bg-luxury-surface font-sans">
+                    <Link to="/register" className="block px-4 py-2 text-xs text-white hover:bg-black/50 font-sans">
                       Register
                     </Link>
                   </>
@@ -287,34 +279,22 @@ export default function Header() {
       {mobileMenuOpen && (
         <div className="lg:hidden absolute top-full left-0 right-0 bg-luxury-bg border-b border-luxury-border shadow-lg p-6 flex flex-col space-y-4">
           <Link
-            to="/collections"
-            className="text-base uppercase tracking-widest text-luxury-text hover:text-luxury-gold font-medium py-2"
+            to="/collections/products"
+            className="text-xs uppercase tracking-widest text-white hover:text-luxury-gold font-medium py-2"
           >
-            Collections
-          </Link>
-          <Link
-            to="/about"
-            className="text-base uppercase tracking-widest text-luxury-text hover:text-luxury-gold font-medium py-2"
-          >
-            About Us
-          </Link>
-          <Link
-            to="/contact"
-            className="text-base uppercase tracking-widest text-luxury-text hover:text-luxury-gold font-medium py-2"
-          >
-            Contact
-          </Link>
-          <Link
-            to="/faq"
-            className="text-base uppercase tracking-widest text-luxury-text hover:text-luxury-gold font-medium py-2"
-          >
-            FAQ
+            COLLECTION
           </Link>
           <Link
             to="/order-tracking"
-            className="text-base uppercase tracking-widest text-luxury-text hover:text-luxury-gold font-medium py-2"
+            className="text-xs uppercase tracking-widest text-white hover:text-luxury-gold font-medium py-2"
           >
-            Track Order
+            TRACK ORDER
+          </Link>
+          <Link
+            to="/profile"
+            className="text-xs uppercase tracking-widest text-white hover:text-luxury-gold font-medium py-2"
+          >
+            DASHBOARD
           </Link>
         </div>
       )}

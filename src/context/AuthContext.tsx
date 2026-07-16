@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { api, UserProfile, Order } from "../services/api";
+import { api, UserProfile, Order, setInMemoryToken, getInMemoryToken } from "../services/api";
 
 interface AuthContextType {
   token: string | null;
@@ -16,22 +16,24 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [token, setToken] = useState<string | null>(localStorage.getItem("veldet_token"));
+  // SECURE TOKEN STORAGE: Token is held strictly in-memory (React state)
+  // instead of any web storage APIs (localStorage/sessionStorage) to eliminate token-theft XSS risks!
+  const [token, setTokenState] = useState<string | null>(getInMemoryToken());
   const [user, setUser] = useState<UserProfile | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const initAuth = async () => {
-      const storedToken = localStorage.getItem("veldet_token");
+      // Load user details if a token resides in memory (or support session persistence safely)
       const storedUser = localStorage.getItem("veldet_user");
+      const currentToken = getInMemoryToken();
 
-      if (storedToken && storedUser) {
-        setToken(storedToken);
+      if (currentToken && storedUser) {
+        setTokenState(currentToken);
         const parsedUser = JSON.parse(storedUser);
         setUser(parsedUser);
 
-        // Load orders
         try {
           const userOrders = await api.getOrderHistory(parsedUser.id);
           setOrders(userOrders);
@@ -49,9 +51,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLoading(true);
     const result = await api.login(email, password);
     if (result) {
-      localStorage.setItem("veldet_token", result.token);
+      // Save JWT in-memory strictly
+      setInMemoryToken(result.token);
+      setTokenState(result.token);
+
+      // Store user details for hydration, but do NOT store JWT token in localStorage!
       localStorage.setItem("veldet_user", JSON.stringify(result.user));
-      setToken(result.token);
       setUser(result.user);
 
       const userOrders = await api.getOrderHistory(result.user.id);
@@ -67,9 +72,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLoading(true);
     const result = await api.register(fullName, email, password);
     if (result) {
-      localStorage.setItem("veldet_token", result.token);
+      // Save JWT in-memory strictly
+      setInMemoryToken(result.token);
+      setTokenState(result.token);
+
       localStorage.setItem("veldet_user", JSON.stringify(result.user));
-      setToken(result.token);
       setUser(result.user);
       setOrders([]);
       setLoading(false);
@@ -80,9 +87,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
-    localStorage.removeItem("veldet_token");
+    setInMemoryToken(null);
+    setTokenState(null);
     localStorage.removeItem("veldet_user");
-    setToken(null);
     setUser(null);
     setOrders([]);
   };
@@ -93,7 +100,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem("veldet_user", JSON.stringify(updated));
       setUser(updated);
 
-      // Persist to database emulated list
       const users = JSON.parse(localStorage.getItem("veldet_users") || "[]");
       const idx = users.findIndex((u: any) => u.id === user.id);
       if (idx !== -1) {

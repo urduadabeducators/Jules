@@ -2,7 +2,7 @@ import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 // Providers
-import { AuthProvider } from "./context/AuthContext";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import { CartProvider } from "./context/CartContext";
 import { WishlistProvider } from "./context/WishlistContext";
 import { ComparisonProvider } from "./context/ComparisonContext";
@@ -26,6 +26,26 @@ import { AboutUs, Contact, FAQPage } from "./pages/InfoPages";
 import { PrivacyPolicy, TermsConditions, ReturnPolicy, ShippingPolicy } from "./pages/PolicyPages";
 import NotFound from "./pages/NotFound";
 
+// SECURE ROUTE GUARDS: Protect private pages from manual path-hacking
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { token, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-luxury-bg text-white font-sans">
+        <p className="text-xs uppercase tracking-widest text-luxury-gold animate-pulse">Checking credentials...</p>
+      </div>
+    );
+  }
+
+  // Securely redirect non-logged-in users back to the login page
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
+}
+
 export default function App() {
   return (
     <AuthProvider>
@@ -44,12 +64,37 @@ export default function App() {
                   {/* Shopping Features */}
                   <Route path="/wishlist" element={<Wishlist />} />
                   <Route path="/cart" element={<Cart />} />
-                  <Route path="/checkout" element={<Checkout />} />
-                  <Route path="/order-confirmation" element={<OrderConfirmation />} />
-                  <Route path="/order-tracking" element={<OrderTracking />} />
 
-                  {/* Personal Reserves Account */}
-                  <Route path="/profile" element={<Profile />} />
+                  {/* Protected Checkout */}
+                  <Route
+                    path="/checkout"
+                    element={
+                      <ProtectedRoute>
+                        <Checkout />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path="/order-confirmation" element={<OrderConfirmation />} />
+
+                  {/* Protected Tracking */}
+                  <Route
+                    path="/order-tracking"
+                    element={
+                      <ProtectedRoute>
+                        <OrderTracking />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* Protected User private dashboard portal */}
+                  <Route
+                    path="/profile"
+                    element={
+                      <ProtectedRoute>
+                        <Profile />
+                      </ProtectedRoute>
+                    }
+                  />
 
                   {/* Auth pages */}
                   <Route path="/login" element={<Login />} />
