@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary-accent: #D4AF37;
+  --accent-hover: #C5A880;
+  --background: #0A0A0B;
+  --surface: #121214;
+  --border: #1F1F23;
+  --primary-text: #FFFFFF;
+  --secondary-text: #A1A1AA;
+}
+
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--primary-text);
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Playfair Display', serif;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-accent);
+}
+
+/* Luxury Card Shadow */
+.luxury-shadow {
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+}
+.luxury-shadow-hover:hover {
+  box-shadow: 0 12px 30px -4px rgba(212, 175, 55, 0.15);
+}
+
+/* High-End Radial Light Vignette */
+.luxury-radial-vignette {
+  background: radial-gradient(circle at center, rgba(212, 175, 55, 0.12) 0%, rgba(10, 10, 11, 0) 65%);
+}
