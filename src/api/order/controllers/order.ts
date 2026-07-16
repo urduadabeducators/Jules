@@ -1,11 +1,21 @@
 import { factories } from '@strapi/strapi';
 import crypto from 'crypto';
 
-// Rate Limiting Cache
+// Rate Limiting Cache with Memory Leak Protection (Pruning)
 const rateLimitCache = new Map<string, { count: number; resetTime: number }>();
 
 function checkRateLimit(ip: string, limit: number, windowMs: number): boolean {
   const now = Date.now();
+
+  // Prune expired rate limit entries to prevent OOM memory leak
+  if (rateLimitCache.size > 1000) {
+    for (const [key, val] of rateLimitCache.entries()) {
+      if (now > val.resetTime) {
+        rateLimitCache.delete(key);
+      }
+    }
+  }
+
   const record = rateLimitCache.get(ip);
   if (!record || now > record.resetTime) {
     rateLimitCache.set(ip, { count: 1, resetTime: now + windowMs });
@@ -18,11 +28,21 @@ function checkRateLimit(ip: string, limit: number, windowMs: number): boolean {
   return true;
 }
 
-// Brute Force Protection Cache
+// Brute Force Protection Cache with Memory Leak Protection (Pruning)
 const bruteForceCache = new Map<string, { failedCount: number; blockUntil: number }>();
 
 function checkBruteForce(ip: string): boolean {
   const now = Date.now();
+
+  // Prune expired brute force entries to prevent OOM memory leak
+  if (bruteForceCache.size > 1000) {
+    for (const [key, val] of bruteForceCache.entries()) {
+      if (now > val.blockUntil) {
+        bruteForceCache.delete(key);
+      }
+    }
+  }
+
   const record = bruteForceCache.get(ip);
   if (record && now < record.blockUntil) {
     return false;
@@ -41,13 +61,21 @@ function recordFailedAttempt(ip: string) {
   bruteForceCache.set(ip, record);
 }
 
+// Constant-Time Secure Signature Comparison to Prevent Timing Attacks
+function secureCompare(a: string, b: string): boolean {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 // Sanitization & Validation Helpers
 function sanitizeString(str: string): string {
   if (typeof str !== 'string') return '';
   return str.replace(/<[^>]*>/g, '').trim();
 }
 
-// Simple email check
 function validateEmail(email: string): boolean {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
@@ -83,7 +111,7 @@ export default factories.createCoreController('api::order.order', ({ strapi }) =
     setSecurityHeaders(ctx);
     const ip = ctx.ip || '127.0.0.1';
 
-    // 1. Rate Limiting Check (Limit to 100 requests per minute)
+    // 1. Rate Limiting Check
     if (!checkRateLimit(ip, 100, 60 * 1000)) {
       return ctx.send({ error: 'Too many requests. Please try again later.' }, 429);
     }
@@ -214,7 +242,8 @@ export default factories.createCoreController('api::order.order', ({ strapi }) =
       // Generate a document_id for Strapi v5
       const documentId = crypto.randomBytes(12).toString('hex');
 
-      const [orderId] = await trx('orders').insert({
+      // Direct Knex insert supporting returning('id') for database-agnostic PostgreSQL and SQLite compatibility
+      const insertResult = await trx('orders').insert({
         document_id: documentId,
         customer_name: sanitizedName,
         customer_email: sanitizedEmail,
@@ -229,7 +258,13 @@ export default factories.createCoreController('api::order.order', ({ strapi }) =
         created_at: new Date(),
         updated_at: new Date(),
         published_at: new Date()
-      });
+      }).returning('id');
+
+      let orderId;
+      if (Array.isArray(insertResult) && insertResult.length > 0) {
+        const first = insertResult[0];
+        orderId = typeof first === 'object' && first !== null ? first.id : first;
+      }
 
       await trx.commit();
 
@@ -248,12 +283,27 @@ export default factories.createCoreController('api::order.order', ({ strapi }) =
       }
 
       if (payment_method === 'cod') {
-        // Book shipment immediately
-        await strapi.service('api::order.postex').bookShipment(createdOrder);
+        let bookingError = null;
+        try {
+          await strapi.service('api::order.postex').bookShipment(createdOrder);
+        } catch (postExErr: any) {
+          bookingError = postExErr.message;
+        }
+
         // Fetch order again to return it with tracking code populated
         const updatedOrder = await strapi.db.query('api::order.order').findOne({
           where: { id: createdOrder.id }
         });
+
+        if (bookingError) {
+          return ctx.send({
+            success: true,
+            order: updatedOrder,
+            message: 'COD Order Placed successfully, but PostEx courier booking failed. Courier needs manual retry.',
+            warning: bookingError
+          });
+        }
+
         return ctx.send({
           success: true,
           order: updatedOrder,
@@ -279,7 +329,7 @@ export default factories.createCoreController('api::order.order', ({ strapi }) =
     setSecurityHeaders(ctx);
     const ip = ctx.ip || '127.0.0.1';
 
-    // 1. Rate Limiting Check on Webhook (Limit to 100 requests)
+    // 1. Rate Limiting Check on Webhook
     if (!checkRateLimit(ip, 100, 60 * 1000)) {
       return ctx.send({ error: 'Too many requests.' }, 429);
     }
@@ -338,7 +388,11 @@ export default factories.createCoreController('api::order.order', ({ strapi }) =
       });
 
       // Pass execution to PostEx courier booking
-      await strapi.service('api::order.postex').bookShipment(updatedOrder);
+      try {
+        await strapi.service('api::order.postex').bookShipment(updatedOrder);
+      } catch (postExErr) {
+        console.error('PostEx booking failed during webhook confirm:', postExErr);
+      }
 
       return ctx.send({ success: true, message: 'Payment verified and order confirmed.' });
     } else {

@@ -64,6 +64,13 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
     }
 
     const calculatedSignature = crypto.createHash('md5').update(paramString).digest('hex');
-    return calculatedSignature === receivedSignature;
+
+    // Secure constant-time comparison to prevent timing attacks
+    const bufCalc = Buffer.from(calculatedSignature);
+    const bufRecv = Buffer.from(receivedSignature);
+    if (bufCalc.length !== bufRecv.length) {
+      return false;
+    }
+    return crypto.timingSafeEqual(bufCalc, bufRecv);
   }
 });
