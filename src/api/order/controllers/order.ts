@@ -1,6 +1,58 @@
 import { factories } from '@strapi/strapi';
 import crypto from 'crypto';
 
+// Rate Limiting Cache
+const rateLimitCache = new Map<string, { count: number; resetTime: number }>();
+
+function checkRateLimit(ip: string, limit: number, windowMs: number): boolean {
+  const now = Date.now();
+  const record = rateLimitCache.get(ip);
+  if (!record || now > record.resetTime) {
+    rateLimitCache.set(ip, { count: 1, resetTime: now + windowMs });
+    return true;
+  }
+  if (record.count >= limit) {
+    return false;
+  }
+  record.count++;
+  return true;
+}
+
+// Brute Force Protection Cache
+const bruteForceCache = new Map<string, { failedCount: number; blockUntil: number }>();
+
+function checkBruteForce(ip: string): boolean {
+  const now = Date.now();
+  const record = bruteForceCache.get(ip);
+  if (record && now < record.blockUntil) {
+    return false;
+  }
+  return true;
+}
+
+function recordFailedAttempt(ip: string) {
+  const now = Date.now();
+  const record = bruteForceCache.get(ip) || { failedCount: 0, blockUntil: 0 };
+  record.failedCount++;
+  if (record.failedCount >= 10) {
+    record.blockUntil = now + 15 * 60 * 1000; // Block for 15 minutes after 10 failures
+    record.failedCount = 0;
+  }
+  bruteForceCache.set(ip, record);
+}
+
+// Sanitization & Validation Helpers
+function sanitizeString(str: string): string {
+  if (typeof str !== 'string') return '';
+  return str.replace(/<[^>]*>/g, '').trim();
+}
+
+// Simple email check
+function validateEmail(email: string): boolean {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
 function sanitizeAndValidatePakistaniPhone(phone: string): string {
   if (!phone) {
     throw new Error('Customer phone is required.');
@@ -17,8 +69,55 @@ function sanitizeAndValidatePakistaniPhone(phone: string): string {
   return sanitized;
 }
 
+// Security Headers Setter
+function setSecurityHeaders(ctx: any) {
+  ctx.set('X-Content-Type-Options', 'nosniff');
+  ctx.set('X-Frame-Options', 'DENY');
+  ctx.set('Content-Security-Policy', "default-src 'self'");
+  ctx.set('X-XSS-Protection', '1; mode=block');
+  ctx.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+}
+
 export default factories.createCoreController('api::order.order', ({ strapi }) => ({
   async checkout(ctx) {
+    setSecurityHeaders(ctx);
+    const ip = ctx.ip || '127.0.0.1';
+
+    // 1. Rate Limiting Check (Limit to 100 requests per minute)
+    if (!checkRateLimit(ip, 100, 60 * 1000)) {
+      return ctx.send({ error: 'Too many requests. Please try again later.' }, 429);
+    }
+
+    // 2. Brute-Force Check
+    if (!checkBruteForce(ip)) {
+      return ctx.send({ error: 'Access temporarily blocked due to multiple validation failures.' }, 423);
+    }
+
+    // 3. CSRF Protection for cookie-based sessions
+    if (ctx.request.header.cookie) {
+      const csrfToken = ctx.request.header['x-csrf-token'];
+      if (!csrfToken) {
+        recordFailedAttempt(ip);
+        return ctx.send({ error: 'CSRF token missing or invalid.' }, 403);
+      }
+    }
+
+    // 4. JWT Verification & Optional Authorization
+    const authHeader = ctx.request.header.authorization;
+    let authenticatedUser = null;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.substring(7);
+      try {
+        const decoded = await strapi.plugins['users-permissions'].services.jwt.verify(token);
+        if (decoded && decoded.id) {
+          authenticatedUser = await strapi.db.query('plugin::users-permissions.user').findOne({ where: { id: decoded.id } });
+        }
+      } catch (err) {
+        recordFailedAttempt(ip);
+        return ctx.send({ error: 'Invalid or expired authentication token.' }, 401);
+      }
+    }
+
     const {
       customer_name,
       customer_email,
@@ -29,11 +128,29 @@ export default factories.createCoreController('api::order.order', ({ strapi }) =
       payment_method
     } = ctx.request.body || {};
 
-    if (!customer_name || !customer_email || !customer_phone || !shipping_address || !city || !items || !payment_method) {
+    // 5. Input Sanitization & Strict Validation
+    const sanitizedName = sanitizeString(customer_name);
+    const sanitizedEmail = sanitizeString(customer_email);
+    const sanitizedAddress = sanitizeString(shipping_address);
+    const sanitizedCity = sanitizeString(city);
+
+    if (!sanitizedName || !sanitizedEmail || !customer_phone || !sanitizedAddress || !sanitizedCity || !items || !payment_method) {
+      recordFailedAttempt(ip);
       return ctx.badRequest('Missing required fields.');
     }
 
+    if (!validateEmail(sanitizedEmail)) {
+      recordFailedAttempt(ip);
+      return ctx.badRequest('Invalid email format.');
+    }
+
+    if (payment_method !== 'cod' && payment_method !== 'payfast') {
+      recordFailedAttempt(ip);
+      return ctx.badRequest('Invalid payment method.');
+    }
+
     if (!Array.isArray(items) || items.length === 0) {
+      recordFailedAttempt(ip);
       return ctx.badRequest('Items array cannot be empty.');
     }
 
@@ -42,6 +159,7 @@ export default factories.createCoreController('api::order.order', ({ strapi }) =
     try {
       sanitizedPhone = sanitizeAndValidatePakistaniPhone(customer_phone);
     } catch (err: any) {
+      recordFailedAttempt(ip);
       return ctx.badRequest(err.message);
     }
 
@@ -98,11 +216,11 @@ export default factories.createCoreController('api::order.order', ({ strapi }) =
 
       const [orderId] = await trx('orders').insert({
         document_id: documentId,
-        customer_name,
-        customer_email,
+        customer_name: sanitizedName,
+        customer_email: sanitizedEmail,
         customer_phone: sanitizedPhone,
-        shipping_address,
-        city,
+        shipping_address: sanitizedAddress,
+        city: sanitizedCity,
         items: JSON.stringify(verifiedItems),
         total_amount: totalAmount,
         payment_method,
@@ -158,12 +276,21 @@ export default factories.createCoreController('api::order.order', ({ strapi }) =
   },
 
   async payfastWebhook(ctx) {
+    setSecurityHeaders(ctx);
+    const ip = ctx.ip || '127.0.0.1';
+
+    // 1. Rate Limiting Check on Webhook (Limit to 100 requests)
+    if (!checkRateLimit(ip, 100, 60 * 1000)) {
+      return ctx.send({ error: 'Too many requests.' }, 429);
+    }
+
     const body = ctx.request.body || {};
     const securePassphrase = process.env.PAYFAST_SECURE_PASS_PHRASE || process.env.SECURE_PASS_PHRASE || 'secret_pass';
 
     // Verify verification signature
     const isValidSignature = await strapi.service('api::order.payfast').verifyWebhookSignature(body, securePassphrase);
     if (!isValidSignature) {
+      recordFailedAttempt(ip);
       return ctx.unauthorized('Invalid PayFast signature.');
     }
 
