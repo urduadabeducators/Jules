@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /checkout
+Disallow: /profile
+Disallow: /order-confirmation
+
+Sitemap: https://veldet.com/sitemap.xml
