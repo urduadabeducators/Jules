@@ -1,0 +1,17 @@
+{
+  "name": "veldet-backend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Veldet Luxury Perfumes Strapi Backend Tests",
+  "scripts": {
+    "test": "jest"
+  },
+  "dependencies": {
+    "axios": "^1.6.0"
+  },
+  "devDependencies": {
+    "jest": "^29.5.0"
+  },
+  "author": "Veldet",
+  "license": "MIT"
+}

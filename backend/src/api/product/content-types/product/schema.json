@@ -1,0 +1,77 @@
+{
+  "kind": "collectionType",
+  "collectionName": "products",
+  "info": {
+    "singularName": "product",
+    "pluralName": "products",
+    "displayName": "Product",
+    "description": "Veldet luxury perfume product content-type"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "name",
+      "required": true
+    },
+    "price": {
+      "type": "decimal",
+      "required": true
+    },
+    "stock": {
+      "type": "integer",
+      "required": true,
+      "default": 0
+    },
+    "top_notes": {
+      "type": "json"
+    },
+    "heart_notes": {
+      "type": "json"
+    },
+    "base_notes": {
+      "type": "json"
+    },
+    "sillage": {
+      "type": "string"
+    },
+    "longevity": {
+      "type": "string"
+    },
+    "occasion": {
+      "type": "enumeration",
+      "enum": [
+        "daily",
+        "office",
+        "wedding",
+        "evening"
+      ]
+    },
+    "season": {
+      "type": "enumeration",
+      "enum": [
+        "summer",
+        "winter",
+        "spring",
+        "autumn",
+        "all_season"
+      ]
+    },
+    "authenticity_guarantee": {
+      "type": "boolean",
+      "default": true
+    },
+    "photo_reviews": {
+      "type": "relation",
+      "relation": "oneToMany",
+      "target": "api::review.review",
+      "mappedBy": "product"
+    }
+  }
+}
