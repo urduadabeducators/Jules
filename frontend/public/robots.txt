@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /profile
+Disallow: /checkout
+
+Sitemap: https://veldet.pk/sitemap.xml
