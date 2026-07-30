@@ -10,11 +10,19 @@ export default {
         luxury: {
           gold: "#D4AF37",
           "gold-hover": "#C5A880",
-          bg: "#0A0A0B",
-          surface: "#121214",
-          border: "#1F1F23",
+          bg: "#0F141C",
+          surface: "#1A1D20",
+          border: "#2A2F35",
           text: "#FFFFFF",
-          "text-muted": "#A1A1AA"
+          "text-muted": "#94A3B8"
+        },
+        industrial: {
+          red: "#E31E24",
+          "red-hover": "#D62027",
+          gold: "#FFD700",
+          dark: "#0F141C",
+          surface: "#1A1D20",
+          border: "#2A2F35"
         }
       },
       fontFamily: {

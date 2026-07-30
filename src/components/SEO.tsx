@@ -10,7 +10,7 @@ interface SEOProps {
 export default function SEO({ title, description, canonical, jsonLd }: SEOProps) {
   useEffect(() => {
     // Set Page Title
-    document.title = `${title} | Veldet`;
+    document.title = `${title} | Nishan Cables Industries`;
 
     // Update Meta Description
     let metaDesc = document.querySelector('meta[name="description"]');
@@ -32,14 +32,14 @@ export default function SEO({ title, description, canonical, jsonLd }: SEOProps)
     linkCanonical.setAttribute("href", url);
 
     // Inject or Update JSON-LD Script
-    let jsonLdScript = document.getElementById("veldet-jsonld") as HTMLScriptElement;
+    let jsonLdScript = document.getElementById("nishan-jsonld") as HTMLScriptElement;
     if (jsonLdScript) {
       jsonLdScript.remove();
     }
 
     if (jsonLd) {
       jsonLdScript = document.createElement("script");
-      jsonLdScript.id = "veldet-jsonld";
+      jsonLdScript.id = "nishan-jsonld";
       jsonLdScript.type = "application/ld+json";
       jsonLdScript.innerHTML = JSON.stringify(jsonLd);
       document.head.appendChild(jsonLdScript);
@@ -47,7 +47,7 @@ export default function SEO({ title, description, canonical, jsonLd }: SEOProps)
 
     return () => {
       // Clean up JSON-LD on page leave
-      const script = document.getElementById("veldet-jsonld");
+      const script = document.getElementById("nishan-jsonld");
       if (script) script.remove();
     };
   }, [title, description, canonical, jsonLd]);
