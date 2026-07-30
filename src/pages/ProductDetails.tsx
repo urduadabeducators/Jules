@@ -40,10 +40,10 @@ export default function ProductDetails() {
           setActiveImageIdx(0);
 
           // Track recently viewed
-          const history = JSON.parse(localStorage.getItem("veldet_recently_viewed") || "[]");
+          const history = JSON.parse(localStorage.getItem("nishancables_recently_viewed") || "[]");
           if (!history.includes(fetchedProduct.slug)) {
             const updatedHistory = [fetchedProduct.slug, ...history].slice(0, 5);
-            localStorage.setItem("veldet_recently_viewed", JSON.stringify(updatedHistory));
+            localStorage.setItem("nishancables_recently_viewed", JSON.stringify(updatedHistory));
           }
 
           // Fetch related
@@ -69,19 +69,19 @@ export default function ProductDetails() {
 
   if (!product) {
     return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center font-sans">
-        <h2 className="text-2xl font-serif text-luxury-text mb-4">Formulation not found</h2>
+      <div className="max-w-7xl mx-auto px-4 py-20 text-center font-sans text-white bg-industrial-dark min-h-screen">
+        <h2 className="text-2xl font-serif text-white mb-4 uppercase tracking-tight font-extrabold">Specification not found</h2>
         <button
-          onClick={() => navigate("/collections")}
-          className="bg-luxury-gold text-white px-6 py-2.5 text-xs uppercase tracking-widest font-semibold"
+          onClick={() => navigate("/collections/products")}
+          className="bg-industrial-red text-white px-8 py-4 text-xs uppercase tracking-widest font-extrabold rounded"
         >
-          View All Formulations
+          View All Cables
         </button>
       </div>
     );
   }
 
-  // Scent Zoom Interaction
+  // Interactive Hover Zoom
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - left) / width) * 100;
@@ -132,7 +132,7 @@ export default function ProductDetails() {
     "sku": product.sku,
     "brand": {
       "@type": "Brand",
-      "name": "Veldet"
+      "name": "Nishan Cables"
     },
     "offers": {
       "@type": "Offer",
@@ -145,26 +145,26 @@ export default function ProductDetails() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-sans space-y-16">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-sans space-y-16 text-white bg-industrial-dark min-h-screen">
       <SEO
-        title={`${product.name} - Extrait de Parfum`}
-        description={`${product.name} is a majestic premium extraction designed by House of Veldet. Scent notes: ${product.topNotes.join(", ")}.`}
+        title={`${product.name} - Technical Specifications`}
+        description={`${product.name} is a majestic premium electrical cable designed by Nishan Cables Industries. Technical attributes: ${product.topNotes.join(", ")}.`}
         jsonLd={productSchema}
       />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-        {/* Left Column: Premium Gallery with Interactive Hover Zoom */}
+        {/* Left Column: Gallery */}
         <div className="space-y-4">
           <div
-            className="relative h-[550px] border border-luxury-border bg-white overflow-hidden cursor-crosshair group"
+            className="relative h-[500px] border border-industrial-border bg-black overflow-hidden cursor-crosshair group rounded-xl"
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
           >
             <img
               src={product.images[activeImageIdx]}
               alt={product.name}
-              className="w-full h-full object-cover transition-opacity duration-300"
+              className="w-full h-full object-cover transition-opacity duration-300 opacity-80"
             />
-            {/* Scent Zoom Overlay panel */}
+            {/* Zoom Overlay */}
             <div
               className="absolute inset-0 z-10 pointer-events-none bg-no-repeat bg-cover transition-opacity duration-150"
               style={{
@@ -173,6 +173,10 @@ export default function ProductDetails() {
                 backgroundSize: "200%"
               }}
             />
+            {/* Stock Count notification badge */}
+            <div className="absolute bottom-4 left-4 right-4 bg-black/80 border border-industrial-border text-center py-2 text-[10px] rounded font-extrabold text-industrial-red animate-pulse">
+              ⚠️ ONLY {product.stockCount} PIECES LEFT IN STOCK!
+            </div>
           </div>
 
           {/* Thumbnails */}
@@ -181,29 +185,29 @@ export default function ProductDetails() {
               <button
                 key={index}
                 onClick={() => setActiveImageIdx(index)}
-                className={`h-24 border overflow-hidden bg-white ${
-                  activeImageIdx === index ? "border-luxury-gold" : "border-luxury-border/60 hover:border-luxury-gold"
+                className={`h-20 border-2 overflow-hidden bg-black rounded-lg ${
+                  activeImageIdx === index ? "border-industrial-red" : "border-industrial-border hover:border-industrial-red/50"
                 }`}
               >
-                <img src={img} alt={`View ${index}`} className="w-full h-full object-cover" />
+                <img src={img} alt={`View ${index}`} className="w-full h-full object-cover opacity-80" />
               </button>
             ))}
           </div>
         </div>
 
-        {/* Right Column: Scent Details & Ordering */}
+        {/* Right Column: Spec Details */}
         <div className="space-y-6">
           <div className="space-y-1">
-            <span className="text-xs uppercase tracking-widest text-luxury-gold font-bold">
-              {product.family} Olfactory Dynasty
+            <span className="text-[10px] uppercase tracking-[0.25em] text-industrial-red font-extrabold">
+              {product.family} Category Portfolio
             </span>
-            <h1 className="text-4xl font-serif text-luxury-text font-bold">{product.name}</h1>
-            <p className="text-xs text-luxury-text-muted">SKU: {product.sku} • Scent Concentration: Extrait de Parfum</p>
+            <h1 className="text-3xl font-serif text-white font-extrabold uppercase tracking-tight">{product.name}</h1>
+            <p className="text-xs text-luxury-text-muted">SKU: {product.sku} • Quality Grade: 99.99% Electrolytic Copper</p>
           </div>
 
           {/* Rating */}
           <div className="flex items-center gap-2">
-            <div className="flex text-luxury-gold">
+            <div className="flex text-amber-400">
               {Array.from({ length: 5 }).map((_, idx) => (
                 <Star
                   key={idx}
@@ -212,36 +216,36 @@ export default function ProductDetails() {
                 />
               ))}
             </div>
-            <span className="text-xs text-luxury-text-muted">({product.reviews.length} clients reviewed)</span>
+            <span className="text-xs text-luxury-text-muted">({product.reviews.length} partner engineers reviewed)</span>
           </div>
 
           {/* Pricing */}
           <div className="flex items-baseline gap-3">
             {product.salePrice ? (
               <>
-                <span className="text-3xl font-sans font-bold text-luxury-gold">PKR {product.salePrice.toLocaleString()}</span>
-                <span className="text-sm line-through text-luxury-text-muted">PKR {product.price.toLocaleString()}</span>
+                <span className="text-2xl font-sans font-extrabold text-white font-mono">PKR {product.salePrice.toLocaleString()}</span>
+                <span className="text-xs line-through text-luxury-text-muted font-mono">PKR {product.price.toLocaleString()}</span>
               </>
             ) : (
-              <span className="text-3xl font-sans font-bold text-luxury-text">PKR {product.price.toLocaleString()}</span>
+              <span className="text-2xl font-sans font-extrabold text-white font-mono">PKR {product.price.toLocaleString()}</span>
             )}
           </div>
 
-          {/* Scent brief */}
-          <p className="text-sm text-luxury-text-muted leading-relaxed border-y border-luxury-border/50 py-4">
+          {/* Spec brief */}
+          <p className="text-xs text-luxury-text-muted leading-relaxed border-y border-industrial-border py-4 font-semibold">
             {product.description}
           </p>
 
-          {/* Volume selectors */}
+          {/* Cross Section Area selectors */}
           <div className="space-y-2">
-            <span className="text-xs uppercase tracking-widest text-luxury-text font-semibold">Select Volume</span>
-            <div className="flex gap-3">
-              {[product.volume, "50ml Sample (Reserve)"].map(vol => (
+            <span className="text-[10px] uppercase tracking-widest text-white font-extrabold">Cross-Sectional Area ($mm^2$)</span>
+            <div className="flex flex-wrap gap-2.5">
+              {[product.volume, "1.5 mm² Option", "4.0 mm² Option", "6.0 mm² Option"].map(vol => (
                 <button
                   key={vol}
                   onClick={() => setSelectedVolume(vol)}
-                  className={`text-xs px-4 py-2 border uppercase tracking-wider font-semibold transition-colors ${
-                    selectedVolume === vol ? "bg-luxury-text text-white border-luxury-text" : "border-luxury-border text-luxury-text hover:bg-luxury-surface"
+                  className={`text-[10px] px-4 py-2.5 border uppercase tracking-wider font-extrabold transition-colors rounded ${
+                    selectedVolume === vol ? "bg-industrial-red text-white border-industrial-red" : "border-industrial-border text-white hover:bg-black"
                   }`}
                 >
                   {vol}
@@ -256,75 +260,75 @@ export default function ProductDetails() {
               <button
                 onClick={() => addToCart(product, 1, selectedVolume)}
                 disabled={!product.inStock}
-                className="flex-grow bg-luxury-text hover:bg-luxury-gold text-white py-4 text-xs uppercase tracking-widest font-semibold transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+                className="flex-grow bg-industrial-red hover:bg-industrial-red-hover text-white py-4 text-xs uppercase tracking-widest font-extrabold transition-colors disabled:bg-gray-600 disabled:cursor-not-allowed rounded shadow-lg shadow-industrial-red/20"
               >
                 {product.inStock ? "Add to Cart" : "Out of Stock"}
               </button>
               <button
                 onClick={handleBuyNow}
                 disabled={!product.inStock}
-                className="flex-grow bg-luxury-gold hover:bg-luxury-gold-hover text-white py-4 text-xs uppercase tracking-widest font-semibold transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+                className="flex-grow bg-transparent border-2 border-white hover:border-industrial-red hover:text-industrial-red text-white py-4 text-xs uppercase tracking-widest font-extrabold transition-colors disabled:bg-gray-600 disabled:cursor-not-allowed rounded"
               >
-                Buy Now
+                Instant Buy
               </button>
             </div>
 
             <div className="flex justify-between items-center pt-2">
               <button
                 onClick={() => toggleWishlist(product)}
-                className="text-xs text-luxury-text hover:text-luxury-gold flex items-center gap-1.5 font-semibold"
+                className="text-xs text-white hover:text-industrial-red flex items-center gap-1.5 font-bold uppercase tracking-wider text-[10px]"
               >
-                <Heart size={16} fill={isInWishlist(product.id) ? "red" : "none"} className={isInWishlist(product.id) ? "text-red" : ""} />
-                {isInWishlist(product.id) ? "In Wishlist" : "Add to Client Wishlist"}
+                <Heart size={16} fill={isInWishlist(product.id) ? "#E31E24" : "none"} className={isInWishlist(product.id) ? "text-industrial-red" : ""} />
+                {isInWishlist(product.id) ? "Saved in List" : "Save Cable Specs"}
               </button>
               <button
                 onClick={() => addToCompare(product)}
-                className="text-xs text-luxury-text hover:text-luxury-gold flex items-center gap-1.5 font-semibold"
+                className="text-xs text-white hover:text-industrial-red flex items-center gap-1.5 font-bold uppercase tracking-wider text-[10px]"
               >
                 <GitCompare size={16} />
-                {isInCompare(product.id) ? "Added to Comparison" : "Compare Formulation"}
+                {isInCompare(product.id) ? "In Comparison List" : "Compare Specifications"}
               </button>
             </div>
           </div>
 
-          {/* Scent characteristics */}
-          <div className="border-t border-luxury-border/60 pt-6 space-y-4">
-            <h3 className="text-xs uppercase tracking-widest text-luxury-text font-bold">Olfactory Architecture</h3>
+          {/* Cable characteristics */}
+          <div className="border-t border-industrial-border pt-6 space-y-4">
+            <h3 className="text-xs uppercase tracking-widest text-white font-extrabold">Cable Architecture Specs</h3>
             <div className="grid grid-cols-2 gap-4 text-xs">
-              <div className="bg-luxury-surface p-3 border border-luxury-border/40">
-                <span className="block text-luxury-text-muted font-medium mb-1">Longevity Affinity</span>
-                <span className="text-luxury-text font-semibold">{product.longevity}</span>
+              <div className="bg-[#151922] p-3 border border-industrial-border rounded font-semibold">
+                <span className="block text-luxury-text-muted mb-1 text-[10px] uppercase font-bold">Operational Lifespan</span>
+                <span className="text-white font-extrabold">{product.longevity}</span>
               </div>
-              <div className="bg-luxury-surface p-3 border border-luxury-border/40">
-                <span className="block text-luxury-text-muted font-medium mb-1">Sillage projection</span>
-                <span className="text-luxury-text font-semibold">{product.sillage}</span>
+              <div className="bg-[#151922] p-3 border border-industrial-border rounded font-semibold">
+                <span className="block text-luxury-text-muted mb-1 text-[10px] uppercase font-bold">Copper Purity Standards</span>
+                <span className="text-white font-extrabold">{product.sillage}</span>
               </div>
-              <div className="bg-luxury-surface p-3 border border-luxury-border/40">
-                <span className="block text-luxury-text-muted font-medium mb-1">Season Affinity</span>
-                <span className="text-luxury-text font-semibold">{product.season.join(", ")}</span>
+              <div className="bg-[#151922] p-3 border border-industrial-border rounded font-semibold">
+                <span className="block text-luxury-text-muted mb-1 text-[10px] uppercase font-bold">Recommended Environments</span>
+                <span className="text-white font-extrabold">{product.season.join(", ")}</span>
               </div>
-              <div className="bg-luxury-surface p-3 border border-luxury-border/40">
-                <span className="block text-luxury-text-muted font-medium mb-1">Occasion</span>
-                <span className="text-luxury-text font-semibold">{product.occasion.join(", ")}</span>
+              <div className="bg-[#151922] p-3 border border-industrial-border rounded font-semibold">
+                <span className="block text-luxury-text-muted mb-1 text-[10px] uppercase font-bold">Ideal Applications</span>
+                <span className="text-white font-extrabold">{product.occasion.join(", ")}</span>
               </div>
             </div>
           </div>
 
-          {/* Fragrance Notes Pyramid */}
-          <div className="bg-luxury-surface p-5 border border-luxury-border space-y-3">
-            <h3 className="text-xs uppercase tracking-widest text-luxury-text font-bold">Olfactory Pyramid</h3>
+          {/* Technical Specifications list */}
+          <div className="bg-[#151922] p-5 border border-industrial-border space-y-3 rounded-xl">
+            <h3 className="text-xs uppercase tracking-widest text-white font-extrabold">Technical Specifications</h3>
             <div className="space-y-2">
               <p className="text-xs">
-                <strong className="text-luxury-gold uppercase tracking-wider font-semibold">Top Notes:</strong>{" "}
-                <span className="text-luxury-text-muted">{product.topNotes.join(" • ")}</span>
+                <strong className="text-industrial-red uppercase tracking-wider font-extrabold text-[10px]">Key Standard Accords:</strong>{" "}
+                <span className="text-luxury-text-muted font-bold">{product.topNotes.join(" • ")}</span>
               </p>
               <p className="text-xs">
-                <strong className="text-luxury-gold uppercase tracking-wider font-semibold">Heart Notes:</strong>{" "}
-                <span className="text-luxury-text-muted">{product.heartNotes.join(" • ")}</span>
+                <strong className="text-industrial-red uppercase tracking-wider font-extrabold text-[10px]">Insulation Compounds:</strong>{" "}
+                <span className="text-luxury-text-muted font-bold">{product.heartNotes.join(" • ")}</span>
               </p>
               <p className="text-xs">
-                <strong className="text-luxury-gold uppercase tracking-wider font-semibold">Base Notes:</strong>{" "}
-                <span className="text-luxury-text-muted">{product.baseNotes.join(" • ")}</span>
+                <strong className="text-industrial-red uppercase tracking-wider font-extrabold text-[10px]">Conductor Features:</strong>{" "}
+                <span className="text-luxury-text-muted font-bold">{product.baseNotes.join(" • ")}</span>
               </p>
             </div>
           </div>
@@ -332,38 +336,38 @@ export default function ProductDetails() {
       </div>
 
       {/* Guarantees */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-luxury-surface border border-luxury-border p-6 text-center text-xs">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-[#151922] border border-industrial-border p-6 text-center text-xs rounded-xl shadow-xl">
         <div className="flex items-center justify-center gap-2">
-          <ShieldCheck size={18} className="text-luxury-gold" />
-          <span>Authenticity Wax Sealed & Certified</span>
+          <ShieldCheck size={18} className="text-industrial-red" />
+          <span>Holographic Security Sealed & ISO 9001 Certified</span>
         </div>
-        <div className="flex items-center justify-center gap-2 border-y md:border-y-0 md:border-x border-luxury-border py-3 md:py-0">
-          <Truck size={18} className="text-luxury-gold" />
-          <span>Complimentary Secured Pakistan-Wide Shipping</span>
+        <div className="flex items-center justify-center gap-2 border-y md:border-y-0 md:border-x border-industrial-border py-3 md:py-0">
+          <Truck size={18} className="text-industrial-red" />
+          <span>Complimentary Secured Pakistan-Wide Logistics</span>
         </div>
         <div className="flex items-center justify-center gap-2">
-          <RotateCcw size={18} className="text-luxury-gold" />
-          <span>7-Day Sealed Exchanges Granted</span>
+          <RotateCcw size={18} className="text-industrial-red" />
+          <span>7-Day Sealed Exchanges Granted on Full Drums</span>
         </div>
       </div>
 
       {/* Related */}
       {related.length > 0 && (
-        <section className="space-y-6 pt-10 border-t border-luxury-border/60">
-          <h2 className="text-2xl font-serif text-luxury-text">Related Scent Profiles</h2>
+        <section className="space-y-6 pt-10 border-t border-industrial-border">
+          <h2 className="text-2xl font-serif text-white font-extrabold uppercase tracking-tight">Related Cable Profiles</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {related.map(p => (
               <div
                 key={p.id}
                 onClick={() => navigate(`/product/${p.slug}`)}
-                className="cursor-pointer group space-y-3"
+                className="cursor-pointer group space-y-3 bg-[#151922] border border-industrial-border p-4 rounded-xl hover:border-industrial-red/50 transition-all"
               >
-                <div className="h-64 overflow-hidden bg-luxury-surface border border-luxury-border/60">
-                  <img src={p.images[0]} alt={p.name} className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500" />
+                <div className="h-64 overflow-hidden bg-black border border-industrial-border/60 rounded-lg">
+                  <img src={p.images[0]} alt={p.name} className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500 opacity-80" />
                 </div>
                 <div className="text-center">
-                  <h4 className="text-sm font-sans font-semibold text-luxury-text group-hover:text-luxury-gold">{p.name}</h4>
-                  <p className="text-xs text-luxury-gold font-medium">PKR {p.price.toLocaleString()}</p>
+                  <h4 className="text-sm font-sans font-extrabold text-white group-hover:text-industrial-red truncate">{p.name}</h4>
+                  <p className="text-xs text-industrial-red font-bold font-mono">PKR {p.price.toLocaleString()}</p>
                 </div>
               </div>
             ))}
@@ -372,101 +376,101 @@ export default function ProductDetails() {
       )}
 
       {/* Reviews */}
-      <section className="space-y-8 pt-10 border-t border-luxury-border/60">
-        <h2 className="text-2xl font-serif text-luxury-text">Client Reviews ({product.reviews.length})</h2>
+      <section className="space-y-8 pt-10 border-t border-industrial-border">
+        <h2 className="text-2xl font-serif text-white uppercase tracking-tight font-extrabold">Verified Engineering Reviews ({product.reviews.length})</h2>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-6">
             {product.reviews.length > 0 ? (
               product.reviews.map(rev => (
-                <div key={rev.id} className="border border-luxury-border p-5 bg-white space-y-3">
+                <div key={rev.id} className="border border-industrial-border p-5 bg-[#151922] space-y-3 rounded-xl shadow">
                   <div className="flex justify-between items-start">
                     <div>
-                      <div className="flex text-luxury-gold mb-1">
+                      <div className="flex text-amber-400 mb-1">
                         {Array.from({ length: rev.rating }).map((_, i) => (
                           <Star key={i} size={12} fill="currentColor" />
                         ))}
                       </div>
-                      <span className="text-xs font-semibold text-luxury-text font-sans">{rev.author}</span>
-                      <span className="text-[10px] text-luxury-text-muted block">{rev.date}</span>
+                      <span className="text-xs font-extrabold text-white uppercase tracking-wider">{rev.author}</span>
+                      <span className="text-[10px] text-luxury-text-muted block mt-0.5">{rev.date}</span>
                     </div>
                     {rev.verified && (
-                      <span className="text-[9px] uppercase tracking-wider text-green-700 bg-green-50 px-2 py-0.5 font-bold border border-green-200">
+                      <span className="text-[9px] uppercase tracking-wider text-emerald-400 bg-emerald-950/20 px-2 py-1 font-bold border border-emerald-500/30 rounded">
                         Verified Purchase
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-luxury-text-muted leading-relaxed font-sans">"{rev.comment}"</p>
+                  <p className="text-xs text-luxury-text-muted leading-relaxed font-semibold">"{rev.comment}"</p>
                   {rev.photoUrl && (
-                    <img src={rev.photoUrl} alt="Review snapshot" className="w-16 h-16 object-cover border border-luxury-border" />
+                    <img src={rev.photoUrl} alt="Review snapshot" className="w-16 h-16 object-cover border border-industrial-border rounded-lg" />
                   )}
                 </div>
               ))
             ) : (
-              <p className="text-xs text-luxury-text-muted">Be the first to leave a verified review.</p>
+              <p className="text-xs text-luxury-text-muted font-semibold">Be the first partner engineer to submit a verified spec review.</p>
             )}
           </div>
 
-          <div className="border border-luxury-border p-6 bg-luxury-surface space-y-4">
-            <h3 className="text-sm uppercase tracking-widest text-luxury-text font-bold">Write a Scent Review</h3>
+          <div className="border border-industrial-border p-6 bg-[#151922] space-y-4 rounded-xl shadow-2xl">
+            <h3 className="text-xs uppercase tracking-widest text-white font-extrabold">Write an Engineering Review</h3>
             {reviewSubmitted ? (
-              <div className="bg-green-50 border border-green-200 p-4 text-xs text-green-800 rounded font-semibold flex items-center gap-2">
+              <div className="bg-emerald-950/40 border border-emerald-500/30 p-4 text-xs text-emerald-200 rounded font-bold flex items-center gap-2">
                 <Check size={16} />
-                Thank you! Your verified review has been submitted for validation.
+                Thank you! Your verified spec review has been submitted for validation.
               </div>
             ) : (
               <form onSubmit={handleAddReview} className="space-y-3 text-xs">
                 <div>
-                  <label className="block text-luxury-text-muted font-medium mb-1">Your Full Name</label>
+                  <label className="block text-luxury-text-muted font-bold uppercase text-[9px] tracking-wider mb-1">Representative Name</label>
                   <input
                     type="text"
                     required
                     value={newReviewAuthor}
                     onChange={(e) => setNewReviewAuthor(e.target.value)}
-                    className="w-full bg-white border border-luxury-border p-2.5 focus:outline-none focus:border-luxury-gold"
-                    placeholder="e.g. Ahmad Raza"
+                    className="w-full bg-[#0F141C] border border-industrial-border p-2.5 focus:outline-none focus:border-industrial-red text-white rounded"
+                    placeholder="e.g. Faisal Mahmood"
                   />
                 </div>
                 <div>
-                  <label className="block text-luxury-text-muted font-medium mb-1">Rating</label>
+                  <label className="block text-luxury-text-muted font-bold uppercase text-[9px] tracking-wider mb-1">Rating</label>
                   <select
                     value={newReviewRating}
                     onChange={(e) => setNewReviewRating(Number(e.target.value))}
-                    className="w-full bg-white border border-luxury-border p-2.5 focus:outline-none focus:border-luxury-gold font-sans"
+                    className="w-full bg-[#0F141C] border border-industrial-border p-2.5 focus:outline-none focus:border-industrial-red text-white rounded font-bold"
                   >
-                    <option value={5}>5 Stars - Perfection</option>
-                    <option value={4}>4 Stars - Splendid Sillage</option>
-                    <option value={3}>3 Stars - Fair</option>
-                    <option value={2}>2 Stars - Weak</option>
-                    <option value={1}>1 Star - Dissatisfied</option>
+                    <option value={5}>5 Stars - Extreme Quality</option>
+                    <option value={4}>4 Stars - Optimal Performance</option>
+                    <option value={3}>3 Stars - Satisfactory</option>
+                    <option value={2}>2 Stars - Suboptimal</option>
+                    <option value={1}>1 Star - Flawed</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-luxury-text-muted font-medium mb-1">Photo URL (Optional)</label>
+                  <label className="block text-luxury-text-muted font-bold uppercase text-[9px] tracking-wider mb-1">Photo URL (Optional)</label>
                   <input
                     type="text"
                     value={newReviewPhoto}
                     onChange={(e) => setNewReviewPhoto(e.target.value)}
-                    className="w-full bg-white border border-luxury-border p-2.5 focus:outline-none focus:border-luxury-gold"
+                    className="w-full bg-[#0F141C] border border-industrial-border p-2.5 focus:outline-none focus:border-industrial-red text-white rounded"
                     placeholder="Provide image link"
                   />
                 </div>
                 <div>
-                  <label className="block text-luxury-text-muted font-medium mb-1">Commentary</label>
+                  <label className="block text-luxury-text-muted font-bold uppercase text-[9px] tracking-wider mb-1">Commentary / Testing Report</label>
                   <textarea
                     rows={4}
                     required
                     value={newReviewComment}
                     onChange={(e) => setNewReviewComment(e.target.value)}
-                    className="w-full bg-white border border-luxury-border p-2.5 focus:outline-none focus:border-luxury-gold"
-                    placeholder="Describe sillage, longevity, compliment factors..."
+                    className="w-full bg-[#0F141C] border border-industrial-border p-2.5 focus:outline-none focus:border-industrial-red text-white rounded"
+                    placeholder="Describe resistance tests, sheathing quality, flame retardancy, load carrier performance..."
                   ></textarea>
                 </div>
                 <button
                   type="submit"
-                  className="bg-luxury-text hover:bg-luxury-gold text-white text-xs uppercase tracking-widest font-semibold py-3 px-6 transition-colors"
+                  className="bg-industrial-red hover:bg-industrial-red-hover text-white text-xs uppercase tracking-widest font-extrabold py-3 px-6 transition-colors rounded"
                 >
-                  Submit Review
+                  Submit Spec Review
                 </button>
               </form>
             )}

@@ -1,41 +1,41 @@
 import React, { useState, useEffect } from "react";
-import { HelpCircle, Mail, Phone, MapPin, CheckCircle, Clock } from "lucide-react";
+import { HelpCircle, Mail, Phone, MapPin, CheckCircle, Clock, Zap, ShieldCheck } from "lucide-react";
 import { api, FAQ, ContactInfo } from "../services/api";
 
 export function AboutUs() {
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-sans space-y-12">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-sans space-y-12 text-white bg-industrial-dark min-h-screen">
       <div className="text-center space-y-2">
-        <span className="text-xs uppercase tracking-[0.25em] text-luxury-gold font-bold">The House of Veldet</span>
-        <h1 className="text-4xl font-serif text-luxury-text font-bold">Our Scent Heritage</h1>
-        <div className="w-12 h-[1px] bg-luxury-gold mx-auto mt-4"></div>
+        <span className="text-xs uppercase tracking-[0.25em] text-industrial-red font-extrabold">THE NISHAN LEGACY</span>
+        <h1 className="text-4xl font-serif text-white font-extrabold uppercase">Our Corporate Heritage</h1>
+        <div className="w-16 h-1 bg-industrial-red mx-auto mt-4 rounded-full"></div>
       </div>
 
-      <div className="space-y-6 text-sm text-luxury-text-muted leading-relaxed">
+      <div className="space-y-6 text-xs text-luxury-text-muted leading-relaxed font-semibold">
         <p>
-          Founded upon a relentless pursuit of aromatic perfection, Veldet is a premium perfume maison dedicated entirely to the craft of high-concentration Extraits de Parfum. Each formulation in our library is engineered for the true scent connoisseur, celebrating authentic Cambodi Oud, deep French florals, and warm spice dynamics.
+          Founded upon a relentless pursuit of engineering excellence, Nishan Cables Industries is a premier wire & cable manufacturer dedicated entirely to the craft of high-concentration 99.99% pure copper electrical grid and solar solutions. Each cable in our catalog is engineered to withstand extreme load currents and prevent electrical loss.
         </p>
         <p>
-          Unlike mass-market alternatives, we reject diluted mixtures. Every bottle of Veldet holds between 20% to 35% pure, natural absolute oils sourced from sustainable sustainable partners worldwide. From hand-picked Turkish roses in the Isparta valleys to deep, aged Agarwood resins in ancient forests, our sourcing protocols are uncompromising.
+          Unlike generic alternatives, we reject sub-standard recycled metals. Every single strand of Nishan Cable is drawn from electrolytic grade copper rods, delivering maximum conductivity and superior thermal resilience. From high-voltage industrial grids to UV-resistant solar panel links, our manufacturing standards are absolutely uncompromising.
         </p>
-        <p className="font-serif italic text-luxury-gold text-center text-lg py-4">
-          "A signature scent is not merely a cosmetic accessory; it is an invisible, majestic architecture."
+        <p className="font-serif italic text-industrial-red text-center text-lg py-4 font-bold uppercase tracking-tight">
+          "Uninterrupted power distribution is not a luxury; it is the vital foundation of modern infrastructure."
         </p>
         <p>
-          Each Veldet flacon is crafted with heavy, optical-grade crystal glass, crowned with solid weighted caps, and wrapped manually in signature box linings. Finally, every package leaves our Karachi atelier validated with a handwritten certificate of formulary and sealed with the House wax crest.
+          Every Nishan Cable drum is certified under ISO 9001:2015 management and BS/IEC international guidelines. Wrapped in heavy-duty weatherproof materials and validated with handwritten certificates of conformance and holographic security seals, our cables are ready for lifelong deployment in extreme environments.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8">
         <img
-          src="https://images.unsplash.com/photo-1615655404745-a10c24ac2ac1?auto=format&fit=crop&w=800&q=80"
-          alt="Aromatic oils"
-          className="w-full h-80 object-cover border border-luxury-border"
+          src="https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=800&q=80"
+          alt="Electrolytic copper rods"
+          className="w-full h-80 object-cover border border-industrial-border rounded-lg opacity-80"
         />
         <img
-          src="https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80"
-          alt="Luxury flacon"
-          className="w-full h-80 object-cover border border-luxury-border"
+          src="https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80"
+          alt="Heavy duty cable drums"
+          className="w-full h-80 object-cover border border-industrial-border rounded-lg opacity-80"
         />
       </div>
     </div>
@@ -64,102 +64,102 @@ export function Contact() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-sans space-y-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-sans space-y-12 text-white bg-industrial-dark min-h-screen">
       <div className="text-center space-y-2">
-        <span className="text-xs uppercase tracking-[0.25em] text-luxury-gold font-bold">Concierge Client Service</span>
-        <h1 className="text-4xl font-serif text-luxury-text font-bold">Contact Our Atelier</h1>
-        <div className="w-12 h-[1px] bg-luxury-gold mx-auto mt-4"></div>
+        <span className="text-xs uppercase tracking-[0.25em] text-industrial-red font-extrabold">B2B procurement desk</span>
+        <h1 className="text-4xl font-serif text-white font-extrabold uppercase">Contact Our Sales Engineers</h1>
+        <div className="w-16 h-1 bg-industrial-red mx-auto mt-4 rounded-full"></div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
         {/* Contact Form */}
-        <div className="border border-luxury-border p-6 sm:p-8 bg-white space-y-6">
-          <h3 className="text-base font-serif font-bold text-luxury-text pb-2 border-b border-luxury-border/60">Concierge Inquiries</h3>
+        <div className="border border-industrial-border p-6 sm:p-8 bg-[#151922] space-y-6 rounded-xl shadow-2xl">
+          <h3 className="text-base font-serif font-extrabold uppercase text-white pb-2 border-b border-industrial-border">Wholesale Procurement Inquiries</h3>
           {submitted ? (
-            <div className="bg-green-50 border border-green-200 text-green-800 text-xs p-4 rounded font-semibold flex items-center gap-2">
+            <div className="bg-emerald-950/40 border border-emerald-500/30 text-emerald-200 text-xs p-4 rounded font-bold flex items-center gap-2">
               <CheckCircle size={16} />
-              Your message was delivered to our concierge desk. We will respond within 4 business hours.
+              Your specifications have been logged on our engineering desk. A sales engineer will follow up within 4 hours.
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               <div>
-                <label className="block text-luxury-text-muted font-medium mb-1">Your Full Name</label>
+                <label className="block text-luxury-text-muted font-bold mb-1 uppercase tracking-wider text-[10px]">Contact Person Name</label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-white border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold"
-                  placeholder="e.g. Ahmad Raza"
+                  className="w-full bg-[#0F141C] border border-industrial-border p-3.5 focus:outline-none focus:border-industrial-red text-white rounded"
+                  placeholder="e.g. Faisal Mahmood"
                 />
               </div>
               <div>
-                <label className="block text-luxury-text-muted font-medium mb-1">Email Address</label>
+                <label className="block text-luxury-text-muted font-bold mb-1 uppercase tracking-wider text-[10px]">Corporate Email Address</label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-white border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold"
-                  placeholder="e.g. ahmad@gmail.com"
+                  className="w-full bg-[#0F141C] border border-industrial-border p-3.5 focus:outline-none focus:border-industrial-red text-white rounded"
+                  placeholder="e.g. procurement@industry.pk"
                 />
               </div>
               <div>
-                <label className="block text-luxury-text-muted font-medium mb-1">How can we assist you?</label>
+                <label className="block text-luxury-text-muted font-bold mb-1 uppercase tracking-wider text-[10px]">Required Cable Specifications</label>
                 <textarea
                   rows={5}
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full bg-white border border-luxury-border p-3 focus:outline-none focus:border-luxury-gold"
-                  placeholder="Inquire about custom notes, delivery updates, corporate gifting..."
+                  className="w-full bg-[#0F141C] border border-industrial-border p-3.5 focus:outline-none focus:border-industrial-red text-white rounded"
+                  placeholder="Specify wire gauge, core count, insulation compound, standards required..."
                 ></textarea>
               </div>
               <button
                 type="submit"
-                className="bg-luxury-text hover:bg-luxury-gold text-white text-xs uppercase tracking-widest font-bold py-3.5 px-6 transition-colors"
+                className="bg-industrial-red hover:bg-industrial-red-hover text-white text-xs uppercase tracking-widest font-extrabold py-3.5 px-6 transition-colors rounded"
               >
-                Submit Scent Inquiry
+                Submit Procurement Inquiry
               </button>
             </form>
           )}
         </div>
 
-        {/* Studio Info Details */}
+        {/* Corporate coordinates */}
         {contact && (
-          <div className="border border-luxury-border p-6 sm:p-8 bg-luxury-surface space-y-6 text-xs text-luxury-text-muted leading-relaxed">
-            <h3 className="text-base font-serif font-bold text-luxury-text pb-2 border-b border-luxury-border/60">Atelier Coordinates</h3>
+          <div className="border border-industrial-border p-6 sm:p-8 bg-[#151922] space-y-6 text-xs text-luxury-text-muted leading-relaxed rounded-xl shadow-2xl">
+            <h3 className="text-base font-serif font-extrabold uppercase text-white pb-2 border-b border-industrial-border">HQ Coordinates</h3>
 
-            <div className="space-y-4">
+            <div className="space-y-4 font-semibold">
               <div className="flex items-start gap-3">
-                <MapPin size={18} className="text-luxury-gold flex-shrink-0 mt-0.5" />
+                <MapPin size={18} className="text-industrial-red flex-shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-semibold text-luxury-text uppercase tracking-wider mb-0.5">Physical Salon</h4>
+                  <h4 className="font-bold text-white uppercase tracking-wider mb-0.5">Manufacturing Facility</h4>
                   <p>{contact.address}</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <Phone size={18} className="text-luxury-gold flex-shrink-0 mt-0.5" />
+                <Phone size={18} className="text-industrial-red flex-shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-semibold text-luxury-text uppercase tracking-wider mb-0.5">Concierge Phone</h4>
+                  <h4 className="font-bold text-white uppercase tracking-wider mb-0.5">Corporate Phone</h4>
                   <p>{contact.phone}</p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3">
-                <Mail size={18} className="text-luxury-gold flex-shrink-0 mt-0.5" />
+                <Mail size={18} className="text-industrial-red flex-shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-semibold text-luxury-text uppercase tracking-wider mb-0.5">Digital Inquiries</h4>
+                  <h4 className="font-bold text-white uppercase tracking-wider mb-0.5">Corporate Email</h4>
                   <p>{contact.email}</p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 border-t border-luxury-border/60 pt-4">
-                <Clock size={18} className="text-luxury-gold flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 border-t border-industrial-border pt-4">
+                <Clock size={18} className="text-industrial-red flex-shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="font-semibold text-luxury-text uppercase tracking-wider mb-0.5">Operating Hours</h4>
-                  <p>Monday - Saturday: 11:00 AM - 9:00 PM PKT</p>
+                  <h4 className="font-bold text-white uppercase tracking-wider mb-0.5">Operating Hours</h4>
+                  <p>Monday - Saturday: 09:00 AM - 06:00 PM PKT</p>
                   <p>Sunday: Closed</p>
                 </div>
               </div>
@@ -196,27 +196,27 @@ export function FAQPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-sans space-y-12">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 font-sans space-y-12 text-white bg-industrial-dark min-h-screen">
       <div className="text-center space-y-2">
-        <span className="text-xs uppercase tracking-[0.25em] text-luxury-gold font-bold">Frequently Asked Questions</span>
-        <h1 className="text-4xl font-serif text-luxury-text font-bold font-serif">Maison FAQ</h1>
-        <div className="w-12 h-[1px] bg-luxury-gold mx-auto mt-4"></div>
+        <span className="text-xs uppercase tracking-[0.25em] text-industrial-red font-extrabold">Frequently Asked Questions</span>
+        <h1 className="text-4xl font-serif text-white font-extrabold uppercase tracking-tight">FAQ</h1>
+        <div className="w-16 h-1 bg-industrial-red mx-auto mt-4 rounded-full"></div>
       </div>
 
       <div className="space-y-4">
         {faqs.map(faq => {
           const isExpanded = expandedId === faq.id;
           return (
-            <div key={faq.id} className="border border-luxury-border bg-white">
+            <div key={faq.id} className="border border-industrial-border bg-[#151922] rounded-lg overflow-hidden shadow-xl">
               <button
                 onClick={() => toggleExpand(faq.id)}
-                className="w-full text-left px-5 py-4 flex items-center justify-between font-sans text-sm font-semibold text-luxury-text hover:text-luxury-gold"
+                className="w-full text-left px-5 py-4 flex items-center justify-between font-sans text-sm font-extrabold text-white hover:text-industrial-red"
               >
                 <span>{faq.question}</span>
-                <HelpCircle size={16} className={`text-luxury-gold transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`} />
+                <HelpCircle size={16} className={`text-industrial-red transition-transform duration-300 ${isExpanded ? "rotate-180" : ""}`} />
               </button>
               {isExpanded && (
-                <div className="px-5 pb-5 pt-1 text-xs text-luxury-text-muted leading-relaxed border-t border-luxury-border/40 bg-luxury-surface animate-fade-in">
+                <div className="px-5 pb-5 pt-2 text-xs text-luxury-text-muted leading-relaxed border-t border-industrial-border bg-[#0F141C] animate-fade-in font-semibold">
                   {faq.answer}
                 </div>
               )}

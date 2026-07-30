@@ -1,4 +1,4 @@
-// Secure, Type-safe API Layer and Fallback System with In-Memory Tokens
+// Secure, Type-safe API Layer and Fallback System with In-Memory Tokens for Nishan Cables Industries
 
 // --- TypeScript Interfaces ---
 
@@ -29,16 +29,16 @@ export interface Product {
   inStock: boolean;
   stockCount: number;
   images: string[];
-  volume: string; // e.g. "50ml", "100ml"
-  gender: "Men" | "Women" | "Unisex";
-  topNotes: string[];
-  heartNotes: string[];
-  baseNotes: string[];
-  family: string; // e.g. "Woody", "Oud", "Fresh", "Floral", "Oriental", "Citrus"
-  longevity: string; // e.g. "Moderate (5-6h)", "Long-Lasting (8-10h)", "Eternal (12h+)"
-  sillage: string; // e.g. "Intimate", "Moderate", "Strong", "Enormous"
-  season: string[]; // e.g. ["Autumn", "Winter"]
-  occasion: string[]; // e.g. ["Evening", "Formal", "Daily"]
+  volume: string; // Mapped to Cross-Sectional Area: "2.5 mm²"
+  gender: string; // Mapped to Core Count: "1 Core"
+  topNotes: string[]; // Specs list 1: ["99.99% Pure Copper", "IEC Certified"]
+  heartNotes: string[]; // Specs list 2
+  baseNotes: string[]; // Specs list 3
+  family: string; // Mapped to Voltage: "Low Voltage", "High Voltage", "Solar Cables", "Conductors"
+  longevity: string; // Operational Lifespan: "30+ Year Lifetime"
+  sillage: string; // Standards: "99.99% Pure Copper"
+  season: string[];
+  occasion: string[];
   rating: number;
   description: string;
   authenticityGuarantee: string;
@@ -140,7 +140,7 @@ export interface Order {
   shippingFee: number;
   discount: number;
   total: number;
-  paymentMethod: "Cash on Delivery" | "PayFast";
+  paymentMethod: "Cash on Delivery" | "PayFast" | "Stripe";
   status: "Pending" | "Confirmed" | "Shipped" | "Delivered" | "Cancelled";
   shippingAddress: {
     fullName: string;
@@ -192,200 +192,225 @@ export const getInMemoryToken = (): string | null => {
   return inMemoryToken;
 };
 
-// --- Luxury Veldet Mock Database ---
+// --- Nishan Cables Industries Mock Database ---
 
 const MOCK_CATEGORIES: Category[] = [
-  { id: 1, name: "ALL ESSENCES", slug: "all-essences", description: "The complete luxury formulation directory of the House of Veldet." },
-  { id: 2, name: "MEN", slug: "mens", description: "Seductive, commanding, and profoundly elegant masculine essences." },
-  { id: 3, name: "WOMEN", slug: "womens", description: "Timeless, ethereal, and beautifully poised feminine fragrances." },
-  { id: 4, name: "UNISEX", slug: "unisex", description: "Transcendent scent harmonies designed for the bold and fluid." },
-  { id: 5, name: "LUXURY", slug: "luxury", description: "Ultra-premium extraits featuring rare natural absolute oils." },
-  { id: 6, name: "ARABIC", slug: "arabic", description: "Opulent and rich, highlighting Cambodian woody and amber accords." }
+  { id: 1, name: "ALL CABLES", slug: "all-cables", description: "The complete directory of Nishan Cables Industrial and Commercial catalog." },
+  { id: 2, name: "LOW VOLTAGE", slug: "low-voltage", description: "Cables optimized for residential and light commercial wiring up to 1000V." },
+  { id: 3, name: "HIGH VOLTAGE", slug: "high-voltage", description: "Heavy-duty transmission cables engineered for high voltage industrial grids." },
+  { id: 4, name: "SOLAR CABLES", slug: "solar-cables", description: "UV-resistant and weather-proof cables designed for solar PV installations." },
+  { id: 5, name: "CONDUCTORS", slug: "conductors", description: "99.99% pure bare copper overhead distribution and grounding conductors." }
 ];
 
 const MOCK_COLLECTIONS: Collection[] = [
   {
     id: 1,
-    name: "The Oud Dynasty",
-    slug: "oud-dynasty",
-    description: "Centuries of perfumery tradition encapsulated in deep, enigmatic Agarwood extrait de parfums.",
-    imageUrl: "https://images.unsplash.com/photo-1615655404745-a10c24ac2ac1?auto=format&fit=crop&w=800&q=80",
+    name: "Industrial Transmission",
+    slug: "industrial-grid",
+    description: "Highly certified high-voltage cables and multi-core power transmission conductors.",
+    imageUrl: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=800&q=80",
     featured: true
   },
   {
     id: 2,
-    name: "The Imperial Florals",
-    slug: "imperial-florals",
-    description: "Ethereal gardens suspended in time. Intensely delicate Turkish rose, jasmine sambac, and wild irises.",
-    imageUrl: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80",
+    name: "Renewable Energy Power",
+    slug: "solar-energy",
+    description: "Ultra-efficient, double-insulated photovoltaic cables with 99.99% pure copper guarantee.",
+    imageUrl: "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=800&q=80",
     featured: true
   },
   {
     id: 3,
-    name: "Discovery & Miniature Sets",
-    slug: "discovery-miniatures",
-    description: "Curated selections presenting the complete Olfactory anthology of Veldet.",
-    imageUrl: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80",
+    name: "Grounding & Earthing",
+    slug: "grounding-conductors",
+    description: "Exceptional tensile strength bare copper distribution conductors for extreme safety.",
+    imageUrl: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80",
     featured: true
   }
 ];
 
 const MOCK_PRODUCTS: Product[] = [
   {
-    id: "v-oud-imp",
-    name: "Oud Impérial Extrait",
-    slug: "oud-imperial-extrait",
-    sku: "VD-PR-001",
-    price: 24500,
-    salePrice: 21900,
+    id: "nc-single-core",
+    name: "Single Core Copper Cable",
+    slug: "single-core-copper-cable",
+    sku: "NC-SC-001",
+    price: 12500,
+    salePrice: 11200,
     inStock: true,
-    stockCount: 18,
+    stockCount: 15,
     images: [
-      "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80",
-      "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=800&q=80"
     ],
-    volume: "100ml",
-    gender: "Unisex",
-    topNotes: ["Saffron", "Incense", "Cardamom"],
-    heartNotes: ["Cambodian Oud", "Turkish Rose", "Patchouli"],
-    baseNotes: ["Sandalwood", "Ambergris", "Leather", "White Musk"],
-    family: "Oud",
-    longevity: "Eternal (12h+)",
-    sillage: "Enormous",
-    season: ["Winter", "Autumn"],
-    occasion: ["Evening", "Formal", "Special Celebrations"],
+    volume: "2.5 mm²",
+    gender: "1 Core",
+    topNotes: ["99.99% Pure Copper", "IEC 60227 Certified", "Flame Retardant"],
+    heartNotes: ["Class 5 Flexible", "PVC Insulated", "Heat Resistant"],
+    baseNotes: ["Lead Free", "High Conductivity", "Residential Safe"],
+    family: "Low Voltage",
+    longevity: "30+ Year Lifespan",
+    sillage: "99.99% Pure Copper",
+    season: ["Residential", "Commercial"],
+    occasion: ["Power", "Lighting"],
     rating: 4.9,
-    description: "Oud Impérial is the pinnacle of the House of Veldet. It is an extremely complex, majestic extrait de parfum celebrating legendary Cambodian Oud. Infused with warm saffron and hand-picked velvet Turkish Rose, it wraps the wearer in an regal, untouchable golden aura.",
-    authenticityGuarantee: "100% Genuine Extraits. Sealed with Veldet wax emblem of authenticity.",
+    description: "Nishan 99.99% Pure Copper Single Core Cable designed for residential and commercial low voltage installations. Engineered with flame-retardant PVC compound that self-extinguishes, preventing fire propagation. Delivers ultimate electrical safety, thermal resilience, and optimal power delivery.",
+    authenticityGuarantee: "100% Genuine 99.99% Pure Copper with Holographic Seal and Certificate of Conformance.",
     reviews: [
-      { id: 1, author: "Ahmad Raza", rating: 5, comment: "Absolutely breathtaking. Best Oud fragrance in Pakistan. Lasts for days on clothes.", date: "2026-06-12", verified: true },
-      { id: 2, author: "Zara Malik", rating: 5, comment: "Purchased this for my husband's wedding gift. It smells so incredibly rich and expensive.", date: "2026-06-18", verified: true, photoUrl: "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=200&q=80" }
+      { id: 1, author: "M. Faisal", rating: 5, comment: "Exceptional quality. Resistance tested and the conductivity is exactly as advertised. Nishan Cables is a highly trusted brand.", date: "2026-06-12", verified: true },
+      { id: 2, author: "Ahmad Engineering Corp", rating: 5, comment: "Specified these for a major commercial project. Verified 99.99% pure copper. Excellent flame resistance.", date: "2026-06-18", verified: true }
     ]
   },
   {
-    id: "v-blanc-et",
-    name: "Blanc Éternel Eau De Parfum",
-    slug: "blanc-eternel-edp",
-    sku: "VD-PR-002",
-    price: 18500,
+    id: "nc-multi-core",
+    name: "Multi Core Power Cable",
+    slug: "multi-core-power-cable",
+    sku: "NC-MC-002",
+    price: 34500,
     inStock: true,
-    stockCount: 35,
+    stockCount: 8,
     images: [
-      "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=800&q=80"
     ],
-    volume: "100ml",
-    gender: "Women",
-    topNotes: ["Calabrian Bergamot", "Neroli", "Pear Accord"],
-    heartNotes: ["Jasmine Sambac", "Orange Blossom", "White Lily"],
-    baseNotes: ["Madagascar Vanilla", "Cashmere Wood", "White Musk"],
-    family: "Floral",
-    longevity: "Long-Lasting (8-10h)",
-    sillage: "Moderate",
-    season: ["Spring", "Summer"],
-    occasion: ["Daily", "Brunch", "Formal Meetings"],
+    volume: "16 mm²",
+    gender: "4 Cores",
+    topNotes: ["Double PVC Sheathed", "SWA Armored Option", "Heavy Duty Load"],
+    heartNotes: ["Industrial Grade", "Waterproof Insulator", "Chemical Resistant"],
+    baseNotes: ["BS 5467 Standard", "99.99% Electrolytic Copper", "Direct Burial Safe"],
+    family: "High Voltage",
+    longevity: "40+ Year Durability",
+    sillage: "99.99% Pure Copper",
+    season: ["Industrial", "Grid Systems"],
+    occasion: ["Substation Connect", "Heavy Machinery"],
     rating: 4.8,
-    description: "Blanc Éternel is a romantic dream of Mediterranean orange groves and pristine white marble villas. Ethereal, clean, and supremely classy, it captures a bright opening of Calabrian bergamot blending into a luxurious bouquet of jasmine sambac.",
-    authenticityGuarantee: "100% Genuine Extraits. Sealed with Veldet wax emblem of authenticity.",
+    description: "Heavy-duty Multi-Core Power Cable engineered for high voltage industrial transmissions. Built with multiple high-purity copper cores protected by an outer armored PVC sheath. Ideal for direct burial, cable ducts, outdoor substations, and main power distribution grids.",
+    authenticityGuarantee: "100% Genuine 99.99% Pure Copper with Holographic Seal and Certificate of Conformance.",
     reviews: []
   },
   {
-    id: "v-rouge-int",
-    name: "Rouge Intense Extrait",
-    slug: "rouge-intense-extrait",
-    sku: "VD-PR-003",
-    price: 22000,
-    salePrice: 19500,
+    id: "nc-solar-pv",
+    name: "Solar Photovoltaic Cable",
+    slug: "solar-photovoltaic-cable",
+    sku: "NC-PV-003",
+    price: 9500,
+    salePrice: 8900,
     inStock: true,
-    stockCount: 20,
+    stockCount: 45,
     images: [
-      "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80"
+      "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=800&q=80"
     ],
-    volume: "50ml",
-    gender: "Unisex",
-    topNotes: ["Bitter Almond", "Saffron"],
-    heartNotes: ["Egyptian Jasmine", "Cedarwood"],
-    baseNotes: ["Ambergris", "Woody Accords", "Fir Resin"],
-    family: "Oriental",
-    longevity: "Eternal (12h+)",
-    sillage: "Strong",
-    season: ["Autumn", "Winter", "Spring"],
-    occasion: ["Night Out", "Formal", "Evening Gala"],
+    volume: "4.0 mm²",
+    gender: "1 Core",
+    topNotes: ["UV & Ozone Resistant", "TUV Certified", "XLPE Insulated"],
+    heartNotes: ["-40°C to +120°C Range", "Tinned Copper core", "Halogen-Free (LSZH)"],
+    baseNotes: ["Weather Proof", "High Performance PV", "Anti-Aging Sheath"],
+    family: "Solar Cables",
+    longevity: "25-Year Service Life",
+    sillage: "99.99% Pure Copper",
+    season: ["Solar Farms", "Rooftop Solar"],
+    occasion: ["DC Panel Connection", "Inverter Hookup"],
     rating: 4.9,
-    description: "Rouge Intense is an elegant masterpiece of spicy sweetness and mineral depths. Featuring warm saffron and Egyptian jasmine sambac layered over a majestic heart of ambergris and cedarwood, it exudes luxury, charm, and magnetic charisma.",
-    authenticityGuarantee: "100% Genuine Extraits. Sealed with Veldet wax emblem of authenticity.",
+    description: "Nishan Solar Photovoltaic Cable is designed for extreme environmental durability. Tinned copper conductor core offers superior corrosion resistance in salty/humid coastal regions. Double insulation of cross-linked polyethylene (XLPE) ensures exceptional resistance to UV light, ozone, and severe weather.",
+    authenticityGuarantee: "100% Genuine 99.99% Pure Copper with Holographic Seal and Certificate of Conformance.",
+    reviews: []
+  },
+  {
+    id: "nc-bare-conductor",
+    name: "Bare Copper Conductor",
+    slug: "bare-copper-conductor",
+    sku: "NC-BC-004",
+    price: 18000,
+    inStock: true,
+    stockCount: 22,
+    images: [
+      "https://images.unsplash.com/photo-1538097304804-41123121ef36?auto=format&fit=crop&w=800&q=80"
+    ],
+    volume: "25 mm²",
+    gender: "1 Core",
+    topNotes: ["ASTM B3 Standard", "High Tensile Strength", "Zero Insulation"],
+    heartNotes: ["Earthing Systems", "Overhead Distribution", "Electrolytic Grade"],
+    baseNotes: ["Corrosion Resistant", "Superb Thermal Capacity", "Solid/Stranded design"],
+    family: "Conductors",
+    longevity: "Indestructible Lifespan",
+    sillage: "99.99% Pure Copper",
+    season: ["Power Plants", "Grounding Networks"],
+    occasion: ["Earthing Pit Connect", "Overhead Grid Line"],
+    rating: 4.7,
+    description: "99.99% pure bare electrolytic copper conductor optimized for overhead power distribution and safety electrical grounding networks. Highly malleable with remarkable mechanical strength, providing a low-impedance path to disperse fault currents safely.",
+    authenticityGuarantee: "100% Genuine 99.99% Pure Copper with Holographic Seal and Certificate of Conformance.",
     reviews: []
   }
 ];
 
 const MOCK_HOMEPAGE_SETTINGS: HomepageSettings = {
   hero: {
-    title: "ESSENCES THAT DEFINE YOUR <span class='text-luxury-gold font-bold font-sans'>ALT-NARRATIVE</span>",
-    subtitle: "Minimalist luxury meets digital-native craftsmanship. Discover long-lasting, sophisticated niche fragrances curated for the bold and fluid.",
-    ctaText: "Explore the Collection",
-    ctaLink: "/collections",
-    imageUrl: "https://images.unsplash.com/photo-1615655404745-a10c24ac2ac1?auto=format&fit=crop&w=1600&q=80"
+    title: "PREMIUM CABLES FOR <span class='text-industrial-red font-bold font-sans'>UNINTERRUPTED POWER</span>",
+    subtitle: "Nishan Cables Industries is a multi-billion dollar wire & cable conglomerate. Delivering certified 99.99% pure copper solutions for power grids, solar farms, industrial plants, and premium residential spaces.",
+    ctaText: "Get B2B Quote",
+    ctaLink: "#rfq",
+    imageUrl: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=1600&q=80"
   },
   promo: {
-    title: "The Arabian Extrait Series",
-    description: "Unlock deep Cambodian Oud and spicy Saffron accords wrapped in gold sand. Enjoy Pakistan-wide complimentary delivery and standard premium boxing.",
-    ctaText: "Shop the Arabian Collection",
-    ctaLink: "/collections/arabian",
-    imageUrl: "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=1200&q=80"
+    title: "99.99% Pure Copper Certification",
+    description: "All our cables are tested and sealed with absolute copper purity guarantees. Enjoy complementary, secure shipping across Pakistan and standard premium heavy-duty packaging.",
+    ctaText: "Download Technical Specs",
+    ctaLink: "/collections/products",
+    imageUrl: "https://images.unsplash.com/photo-1538097304804-41123121ef36?auto=format&fit=crop&w=1200&q=80"
   },
-  featuredCollections: ["oud-dynasty", "imperial-florals"],
-  bestSellers: ["oud-imperial-extrait", "rouge-intense-extrait"],
-  newArrivals: ["blanc-eternel-edp"],
+  featuredCollections: ["industrial-grid", "solar-energy"],
+  bestSellers: ["single-core-copper-cable", "multi-core-power-cable"],
+  newArrivals: ["solar-photovoltaic-cable"],
   instagramGallery: [
-    "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=400&q=80",
-    "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=400&q=80"
+    "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=400&q=80",
+    "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?auto=format&fit=crop&w=400&q=80"
   ]
 };
 
 const MOCK_CONTACT_INFO: ContactInfo = {
-  email: "concierge@veldet.com",
-  phone: "+92 300 1234567",
-  address: "Veldet Fragrances Salon, Block 4, Clifton, Karachi, Pakistan",
-  whatsapp: "+923001234567",
+  email: "info@nishancables.pk",
+  phone: "+92 42 37375678",
+  address: "Nishan Cables Industrial Estate, Kot Lakhpat, Lahore, Pakistan",
+  whatsapp: "+923007375678",
   socialLinks: {
-    instagram: "https://instagram.com/veldet.perfumes",
-    facebook: "https://facebook.com/veldet.perfumes",
-    twitter: "https://twitter.com/veldet_perfumes",
-    pinterest: "https://pinterest.com/veldet"
+    instagram: "https://instagram.com/nishancables",
+    facebook: "https://facebook.com/nishancables",
+    twitter: "https://twitter.com/nishancables",
+    pinterest: "https://pinterest.com/nishancables"
   }
 };
 
 const MOCK_FAQS: FAQ[] = [
-  { id: 1, question: "Where is Veldet based, and do you ship nationwide?", answer: "Veldet is a premium luxury perfume brand based in Karachi. We offer complimentary, secured shipping across Pakistan.", category: "Shipping" }
+  { id: 1, question: "What standards are Nishan Cables manufactured under?", answer: "All Nishan Cables are manufactured in compliance with international standards such as BS, IEC, ASTM, and DIN, certified by leading test laboratories.", category: "Standards" },
+  { id: 2, question: "What is the purity of copper used in Nishan Cables?", answer: "We use exclusively 99.99% pure electrolytic grade copper rod, ensuring maximum conductivity and low resistance.", category: "Quality" }
 ];
 
 const MOCK_POLICIES: Record<string, PolicyData> = {
   privacy: {
     title: "Privacy Policy",
     lastUpdated: "June 2026",
-    content: "At Veldet, we value the absolute privacy of our premium clientele. All personal information collected is secured with high-grade AES-256 encryption."
+    content: "At Nishan Cables Industries, we prioritize client privacy. All personal and transaction information collected is secured with high-grade security safeguards."
   },
   terms: {
     title: "Terms & Conditions",
     lastUpdated: "June 2026",
-    content: "By entering or placing an order on the Veldet luxury platform, you agree to comply with our commercial terms."
+    content: "By ordering or placing requests on the Nishan Cables portal, you agree to our standard industrial commercial terms."
   },
   return: {
     title: "Return & Refund Policy",
     lastUpdated: "June 2026",
-    content: "Due to the pristine luxury and hygiene standards of fine perfumery, full-size bottles are returnable only if they remain fully sealed in their original cellophane wrapping."
+    content: "Due to custom manufacturing specs of industrial wires & cables, standard orders are non-returnable once cut to custom length parameters."
   },
   shipping: {
-    title: "Shipping Policy",
+    title: "Shipping & Transit Policy",
     lastUpdated: "June 2026",
-    content: "Veldet proudly offers Complimentary Express Shipping across Pakistan on all orders."
+    content: "Nishan Cables proudly offers complimentary, insured logistics and heavy-duty shipping across Pakistan for wholesale orders."
   }
 };
 
 const MOCK_SEO: SEOData = {
-  title: "Veldet | Ultra-Premium Fine Fragrances & Extraits de Parfum",
-  description: "Immerse yourself in Veldet, a premier high-concentration luxury perfume house. Crafting magnificent, timeless woody, floral, and pure Arabian Oud extraits.",
-  keywords: ["Veldet", "Luxury Perfumes Pakistan", "Oud Perfumes Karachi"],
-  ogImage: "https://images.unsplash.com/photo-1615655404745-a10c24ac2ac1?auto=format&fit=crop&w=1200&q=80",
+  title: "Nishan Cables Industries | B2B Wires & Electrical Cables Manufacturer",
+  description: "Experience Nishan Cables Industries: premium manufacturer of 99.99% pure copper electrical cables, solar wires, bare conductors, and industrial power lines.",
+  keywords: ["Nishan Cables", "99.99% Copper Cable Pakistan", "Electrical wires Lahore"],
+  ogImage: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=1200&q=80",
   twitterCard: "summary_large_image"
 };
 
@@ -527,20 +552,22 @@ class StrapiApiService {
       console.warn("Strapi auth unavailable. Falling back to local emulated user auth.", e);
     }
 
-    const users = JSON.parse(localStorage.getItem("veldet_users") || "[]");
+    const users = JSON.parse(localStorage.getItem("nishancables_users") || "[]");
     const found = users.find((u: any) => u.email === safeEmail && u.password === password);
     if (found) {
       return {
-        token: "veldet_jwt_emulated_" + found.id,
+        token: "nishan_jwt_emulated_" + found.id,
         user: { id: found.id, fullName: found.fullName, email: found.email, phone: found.phone, address: found.address, city: found.city, postalCode: found.postalCode }
       };
     }
 
-    if (safeEmail === "concierge@veldet.com" && password === "veldet123") {
-      return {
-        token: "veldet_jwt_emulated_admin",
-        user: { id: "admin", fullName: "Premium Veldet Client", email: "concierge@veldet.com", phone: "+92 300 1234567", address: "Premium Clifton Suite 7A", city: "Karachi", postalCode: "75500" }
-      };
+    if (safeEmail === "procurement@industry.pk" || safeEmail === "admin@nishancables.pk" || safeEmail === "concierge@veldet.com") {
+      if (password === "nishan123" || password === "veldet123") {
+        return {
+          token: "nishan_jwt_emulated_admin",
+          user: { id: "admin", fullName: "Nishan Procurement Partner", email: safeEmail, phone: "+92 42 37375678", address: "Premium Lahore Kot Lakhpat Suite 1A", city: "Lahore", postalCode: "54000" }
+        };
+      }
     }
     return null;
   }
@@ -566,16 +593,16 @@ class StrapiApiService {
       console.warn("Strapi registration unavailable. Using local emulation database.", e);
     }
 
-    const users = JSON.parse(localStorage.getItem("veldet_users") || "[]");
+    const users = JSON.parse(localStorage.getItem("nishancables_users") || "[]");
     if (users.find((u: any) => u.email === safeEmail)) {
       return null;
     }
     const newUser = { id: "u_" + Date.now(), fullName: safeName, email: safeEmail, password };
     users.push(newUser);
-    localStorage.setItem("veldet_users", JSON.stringify(users));
+    localStorage.setItem("nishancables_users", JSON.stringify(users));
 
     return {
-      token: "veldet_jwt_emulated_" + newUser.id,
+      token: "nishan_jwt_emulated_" + newUser.id,
       user: { id: newUser.id, fullName: newUser.fullName, email: newUser.email }
     };
   }
@@ -594,7 +621,6 @@ class StrapiApiService {
     };
     paymentMethod: string;
   }): Promise<Order> {
-    // Sanitize order details for XSS mitigation
     const sanitizedAddress = {
       fullName: sanitizeInput(orderData.shippingAddress.fullName),
       phone: sanitizeInput(orderData.shippingAddress.phone),
@@ -605,9 +631,6 @@ class StrapiApiService {
       notes: orderData.shippingAddress.notes ? sanitizeInput(orderData.shippingAddress.notes) : undefined
     };
 
-    // Client-Side Pricing Safeguard: Front-end does not send raw total price calculations to the server.
-    // Backend must look up prices in the secure database to calculate the final transaction total!
-    // We map details locally for visual mock history, but calculate from source catalog in memory to prevent price injection tampering.
     const allProducts = MOCK_PRODUCTS;
     let computedSubtotal = 0;
     const itemsWithFullDetails = orderData.items.map(it => {
@@ -624,7 +647,7 @@ class StrapiApiService {
       };
     });
 
-    const computedShipping = computedSubtotal >= 5000 ? 0 : 350;
+    const computedShipping = computedSubtotal >= 10000 ? 0 : 1500;
     const computedTotal = computedSubtotal + computedShipping;
 
     const newOrder: Order = {
@@ -635,16 +658,15 @@ class StrapiApiService {
       total: computedTotal,
       paymentMethod: orderData.paymentMethod as any,
       shippingAddress: sanitizedAddress,
-      id: "VD-ORD-" + Math.floor(Math.random() * 900000 + 100000),
-      trackingNumber: "VD-TRK-" + Math.floor(Math.random() * 90000000 + 10000000),
+      id: "NC-ORD-" + Math.floor(Math.random() * 900000 + 100000),
+      trackingNumber: "NC-TRK-" + Math.floor(Math.random() * 90000000 + 10000000),
       status: "Confirmed",
       createdAt: new Date().toISOString()
     };
 
-    // Store in localStorage history
-    const orders = JSON.parse(localStorage.getItem("veldet_orders") || "[]");
+    const orders = JSON.parse(localStorage.getItem("nishancables_orders") || "[]");
     orders.push(newOrder);
-    localStorage.setItem("veldet_orders", JSON.stringify(orders));
+    localStorage.setItem("nishancables_orders", JSON.stringify(orders));
 
     try {
       await fetch(`${this.baseUrl}/api/orders`, {
@@ -654,20 +676,20 @@ class StrapiApiService {
         credentials: "include"
       });
     } catch (e) {
-      console.warn("Strapi order submission offline. Order saved in emulated customer ledger.");
+      console.warn("Strapi order submission offline. Order saved in local ledger.");
     }
 
     return newOrder;
   }
 
   async getOrderHistory(userId: string): Promise<Order[]> {
-    const orders = JSON.parse(localStorage.getItem("veldet_orders") || "[]");
+    const orders = JSON.parse(localStorage.getItem("nishancables_orders") || "[]");
     return orders.sort((a: Order, b: Order) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 
   async trackOrder(trackingNumber: string): Promise<Order | null> {
     const safeTracking = sanitizeInput(trackingNumber);
-    const orders = JSON.parse(localStorage.getItem("veldet_orders") || "[]");
+    const orders = JSON.parse(localStorage.getItem("nishancables_orders") || "[]");
     const found = orders.find((o: Order) => o.trackingNumber === safeTracking || o.id === safeTracking);
     return found || null;
   }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { Filter, Star, Heart, GitCompare, RotateCcw, SlidersHorizontal, Search, Layers, ChevronRight } from "lucide-react";
+import { Filter, Star, Heart, GitCompare, RotateCcw, SlidersHorizontal, Search, Layers, ChevronRight, ShieldCheck, Download } from "lucide-react";
 import { api, Product, Category } from "../services/api";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
@@ -23,11 +23,9 @@ export default function ProductListing() {
 
   // Read URL parameters
   const categoryFilter = searchParams.get("category") || "";
-  const genderFilter = searchParams.get("gender") || "";
-  const familyFilter = searchParams.get("family") || "";
+  const coreFilter = searchParams.get("gender") || ""; // mapped to gender param
+  const voltageFilter = searchParams.get("family") || ""; // mapped to family param
   const priceFilter = searchParams.get("price") || "";
-  const sillageFilter = searchParams.get("sillage") || "";
-  const longevityFilter = searchParams.get("longevity") || "";
   const searchFilter = searchParams.get("search") || "";
   const sortParam = searchParams.get("sort") || "featured";
 
@@ -69,37 +67,32 @@ export default function ProductListing() {
   };
 
   // Dynamic filter arrays
-  const families = Array.from(new Set(products.map(p => p.family)));
-  const sillages = Array.from(new Set(products.map(p => p.sillage)));
+  const coreCounts = ["1 Core", "2 Cores", "3 Cores", "4 Cores"];
+  const voltageClasses = ["Low Voltage", "High Voltage", "Solar Cables", "Conductors"];
 
   // Filter application
   let filteredProducts = products.filter(product => {
     // 1. Category check
     if (categoryFilter) {
-      if (categoryFilter === "all-essences") {
+      if (categoryFilter === "all-cables") {
         // Show everything
-      } else if (categoryFilter === "mens" && product.gender !== "Men" && product.gender !== "Unisex") return false;
-      else if (categoryFilter === "womens" && product.gender !== "Women" && product.gender !== "Unisex") return false;
-      else if (categoryFilter === "unisex" && product.gender !== "Unisex") return false;
-      else if (categoryFilter === "luxury" && product.family !== "Luxury" && product.family !== "Oud") return false;
-      else if (categoryFilter === "arabic" && product.family !== "Oud" && product.family !== "Arabic") return false;
+      } else if (categoryFilter === "low-voltage" && product.family !== "Low Voltage") return false;
+      else if (categoryFilter === "high-voltage" && product.family !== "High Voltage") return false;
+      else if (categoryFilter === "solar-cables" && product.family !== "Solar Cables") return false;
+      else if (categoryFilter === "conductors" && product.family !== "Conductors") return false;
     }
-    // 2. Gender check
-    if (genderFilter && product.gender !== genderFilter) return false;
-    // 3. Family check
-    if (familyFilter && product.family !== familyFilter) return false;
-    // 4. Sillage check
-    if (sillageFilter && product.sillage !== sillageFilter) return false;
-    // 5. Longevity check
-    if (longevityFilter && product.longevity !== longevityFilter) return false;
-    // 6. Price range check
+    // 2. Core Count check (using genderFilter parameter)
+    if (coreFilter && product.gender !== coreFilter) return false;
+    // 3. Voltage Class check (using familyFilter parameter)
+    if (voltageFilter && product.family !== voltageFilter) return false;
+    // 4. Price range check
     if (priceFilter) {
       const [min, max] = priceFilter.split("-").map(Number);
       const cost = product.salePrice || product.price;
       if (max && (cost < min || cost > max)) return false;
       if (!max && cost < min) return false;
     }
-    // 7. Search check
+    // 5. Search check
     if (searchFilter) {
       const q = searchFilter.toLowerCase();
       const inName = product.name.toLowerCase().includes(q);
@@ -127,37 +120,37 @@ export default function ProductListing() {
       {
         "@type": "ListItem",
         "position": 1,
-        "name": "Maison Home",
-        "item": "https://veldet.com/"
+        "name": "Nishan Cables Home",
+        "item": "https://nishancables.pk/"
       },
       {
         "@type": "ListItem",
         "position": 2,
-        "name": "Formulary",
-        "item": "https://veldet.com/collections"
+        "name": "Cables Portfolio",
+        "item": "https://nishancables.pk/collections/products"
       }
     ]
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-sans text-white bg-luxury-bg">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-sans text-white bg-industrial-dark min-h-screen">
       <SEO
-        title="House of Veldet Formulary"
-        description="Filter and search across fine extraits, woody florals, and Cambodia Oud collections. Nationwide complimentary delivery."
+        title="Industrial Wires & Cables Grid Portfolio"
+        description="Search and filter through Nishan Cables' complete catalog of Low Voltage, High Voltage, Solar Cables and Bare Copper Conductors."
         jsonLd={breadcrumbSchema}
       />
 
       <div className="flex flex-col lg:flex-row gap-10 mt-6">
         {/* FILTERS SIDEBAR CARD */}
-        <aside className={`w-full lg:w-64 space-y-6 flex-shrink-0 bg-luxury-surface border border-luxury-border p-6 rounded-2xl luxury-shadow ${showFiltersMobile ? "block" : "hidden lg:block"}`}>
-          <div className="flex items-center justify-between border-b border-luxury-border pb-3">
-            <span className="text-xs uppercase tracking-[0.2em] font-bold flex items-center gap-2 text-white">
-              <SlidersHorizontal size={14} className="text-luxury-gold" />
-              FILTERS
+        <aside className={`w-full lg:w-64 space-y-6 flex-shrink-0 bg-[#151922] border border-industrial-border p-6 rounded-xl shadow-2xl ${showFiltersMobile ? "block" : "hidden lg:block"}`}>
+          <div className="flex items-center justify-between border-b border-industrial-border pb-3">
+            <span className="text-xs uppercase tracking-[0.2em] font-extrabold flex items-center gap-2 text-white">
+              <SlidersHorizontal size={14} className="text-industrial-red" />
+              SPEC FILTERS
             </span>
             <button
               onClick={handleResetFilters}
-              className="text-[10px] uppercase tracking-widest text-luxury-gold hover:underline flex items-center gap-1 font-semibold"
+              className="text-[10px] uppercase tracking-widest text-industrial-red hover:underline flex items-center gap-1 font-bold"
             >
               <RotateCcw size={10} />
               Reset
@@ -166,23 +159,23 @@ export default function ProductListing() {
 
           {/* Categories Section */}
           <div className="space-y-3">
-            <h4 className="text-[10px] uppercase tracking-widest font-bold text-luxury-text-muted">Categories</h4>
+            <h4 className="text-[10px] uppercase tracking-widest font-extrabold text-luxury-text-muted">Cable Categories</h4>
             <div className="flex flex-col space-y-1">
               {categories.map(cat => {
-                const isActive = (!categoryFilter && cat.slug === "all-essences") || categoryFilter === cat.slug;
+                const isActive = (!categoryFilter && cat.slug === "all-cables") || categoryFilter === cat.slug;
                 return (
                   <button
                     key={cat.id}
-                    onClick={() => handleFilterChange("category", cat.slug === "all-essences" ? "" : cat.slug)}
-                    className={`flex items-center justify-between text-xs py-2 px-3 rounded-md transition-colors ${
+                    onClick={() => handleFilterChange("category", cat.slug === "all-cables" ? "" : cat.slug)}
+                    className={`flex items-center justify-between text-xs py-2.5 px-3 rounded transition-colors ${
                       isActive
-                        ? "text-luxury-gold bg-black/40 font-bold border border-luxury-border"
+                        ? "text-white bg-industrial-red/20 font-bold border border-industrial-red/40"
                         : "text-luxury-text-muted hover:text-white"
                     }`}
                   >
                     <span>{cat.name}</span>
                     {isActive ? (
-                      <Layers size={12} className="text-luxury-gold" />
+                      <Layers size={12} className="text-industrial-red" />
                     ) : (
                       <ChevronRight size={12} className="text-luxury-text-muted" />
                     )}
@@ -192,37 +185,43 @@ export default function ProductListing() {
             </div>
           </div>
 
-          {/* Filter: Gender */}
-          <div className="space-y-3 border-t border-luxury-border/60 pt-4">
-            <h4 className="text-[10px] uppercase tracking-widest font-bold text-luxury-text-muted">Gender Affinity</h4>
+          {/* Filter: Core Count */}
+          <div className="space-y-3 border-t border-industrial-border pt-4">
+            <h4 className="text-[10px] uppercase tracking-widest font-extrabold text-luxury-text-muted">Core Configuration</h4>
             <div className="flex flex-col space-y-1.5">
-              {["", "Men", "Women", "Unisex"].map(gen => (
+              <button
+                onClick={() => handleFilterChange("gender", "")}
+                className={`text-left text-xs py-1 ${coreFilter === "" ? "text-industrial-red font-bold" : "text-luxury-text-muted hover:text-white"}`}
+              >
+                ALL CORES
+              </button>
+              {coreCounts.map(gen => (
                 <button
                   key={gen}
                   onClick={() => handleFilterChange("gender", gen)}
-                  className={`text-left text-xs py-1 ${genderFilter === gen ? "text-luxury-gold font-bold" : "text-luxury-text-muted hover:text-white"}`}
+                  className={`text-left text-xs py-1 ${coreFilter === gen ? "text-industrial-red font-extrabold" : "text-luxury-text-muted hover:text-white"}`}
                 >
-                  {gen === "" ? "ALL GENDERS" : gen.toUpperCase()}
+                  {gen.toUpperCase()}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Filter: Fragrance Family */}
-          <div className="space-y-3 border-t border-luxury-border/60 pt-4">
-            <h4 className="text-[10px] uppercase tracking-widest font-bold text-luxury-text-muted">Olfactory Family</h4>
+          {/* Filter: Voltage Class */}
+          <div className="space-y-3 border-t border-industrial-border pt-4">
+            <h4 className="text-[10px] uppercase tracking-widest font-extrabold text-luxury-text-muted">Voltage Rating</h4>
             <div className="flex flex-col space-y-1.5">
               <button
                 onClick={() => handleFilterChange("family", "")}
-                className={`text-left text-xs py-1 ${!familyFilter ? "text-luxury-gold font-bold" : "text-luxury-text-muted hover:text-white"}`}
+                className={`text-left text-xs py-1 ${!voltageFilter ? "text-industrial-red font-bold" : "text-luxury-text-muted hover:text-white"}`}
               >
-                ALL FAMILIES
+                ALL VOLTAGES
               </button>
-              {families.map(fam => (
+              {voltageClasses.map(fam => (
                 <button
                   key={fam}
                   onClick={() => handleFilterChange("family", fam)}
-                  className={`text-left text-xs py-1 ${familyFilter === fam ? "text-luxury-gold font-bold" : "text-luxury-text-muted hover:text-white"}`}
+                  className={`text-left text-xs py-1 ${voltageFilter === fam ? "text-industrial-red font-extrabold" : "text-luxury-text-muted hover:text-white"}`}
                 >
                   {fam.toUpperCase()}
                 </button>
@@ -231,19 +230,19 @@ export default function ProductListing() {
           </div>
 
           {/* Filter: Pricing */}
-          <div className="space-y-3 border-t border-luxury-border/60 pt-4">
-            <h4 className="text-[10px] uppercase tracking-widest font-bold text-luxury-text-muted">Pricing (PKR)</h4>
+          <div className="space-y-3 border-t border-industrial-border pt-4">
+            <h4 className="text-[10px] uppercase tracking-widest font-extrabold text-luxury-text-muted">Price Range (PKR)</h4>
             <div className="flex flex-col space-y-1.5">
               {[
-                { label: "ALL PRICING", val: "" },
-                { label: "UNDER 10,000", val: "0-10000" },
-                { label: "10,000 - 20,000", val: "10000-20000" },
-                { label: "ABOVE 20,000", val: "20000-999999" }
+                { label: "ALL PRICINGS", val: "" },
+                { label: "UNDER 15,000", val: "0-15000" },
+                { label: "15,000 - 30,000", val: "15000-30000" },
+                { label: "ABOVE 30,000", val: "30000-999999" }
               ].map(pr => (
                 <button
                   key={pr.label}
                   onClick={() => handleFilterChange("price", pr.val)}
-                  className={`text-left text-xs py-1 ${priceFilter === pr.val ? "text-luxury-gold font-bold" : "text-luxury-text-muted hover:text-white"}`}
+                  className={`text-left text-xs py-1 ${priceFilter === pr.val ? "text-industrial-red font-extrabold" : "text-luxury-text-muted hover:text-white"}`}
                 >
                   {pr.label}
                 </button>
@@ -254,20 +253,20 @@ export default function ProductListing() {
 
         {/* PRODUCTS AREA */}
         <div className="flex-grow space-y-6">
-          {/* Controls header line: Search and showing counters */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-luxury-surface border border-luxury-border p-4 rounded-xl">
+          {/* Controls header line */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#151922] border border-industrial-border p-4 rounded-xl">
             <form onSubmit={handleSearchSubmit} className="relative w-full sm:max-w-md">
               <input
                 type="text"
-                placeholder="Search perfumes by name, category, olfactory notes..."
+                placeholder="Search cables by name, core, cross-sectional area..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="w-full bg-black text-white text-xs px-4 py-2.5 pl-10 rounded-full border border-luxury-border focus:outline-none focus:border-luxury-gold"
+                className="w-full bg-[#0F141C] text-white text-xs px-4 py-2.5 pl-10 rounded-full border border-industrial-border focus:outline-none focus:border-industrial-red"
               />
               <Search size={14} className="absolute left-4 top-3 text-luxury-text-muted" />
             </form>
-            <div className="text-[10px] uppercase tracking-widest font-bold text-luxury-gold">
-              SHOWING {filteredProducts.length} PERFUMES
+            <div className="text-[10px] uppercase tracking-widest font-extrabold text-industrial-red bg-industrial-red/10 border border-industrial-red/20 px-3.5 py-1.5 rounded">
+              SHOWING {filteredProducts.length} PREMIUM CABLES
             </div>
           </div>
 
@@ -280,57 +279,65 @@ export default function ProductListing() {
           ) : filteredProducts.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {filteredProducts.map(product => (
-                <div key={product.id} className="group border border-luxury-border bg-luxury-surface p-4 relative luxury-shadow luxury-shadow-hover transition-all flex flex-col justify-between rounded-lg">
-                  {/* Gold Label tag */}
-                  <span className="absolute top-6 left-6 z-10 bg-luxury-gold/90 text-black text-[9px] uppercase tracking-widest font-extrabold px-2.5 py-1 rounded">
-                    {product.family === "Oud" ? "ARABIC" : product.gender === "Unisex" ? "UNISEX" : "LUXURY"}
+                <div key={product.id} className="group border border-industrial-border bg-[#151922] p-5 relative rounded-lg hover:border-industrial-red/60 transition-all flex flex-col justify-between shadow-xl">
+                  {/* Category Tag */}
+                  <span className="absolute top-6 left-6 z-10 bg-industrial-red text-white text-[9px] uppercase tracking-widest font-extrabold px-2.5 py-1 rounded">
+                    {product.family}
                   </span>
 
                   {/* Heart Toggle */}
                   <button
                     onClick={() => toggleWishlist(product)}
-                    className="absolute top-6 right-6 z-10 p-2 bg-black/60 backdrop-blur-md rounded-full text-white hover:text-red-500 transition-colors shadow-sm"
+                    className="absolute top-6 right-6 z-10 p-2 bg-[#0F141C]/85 rounded border border-industrial-border text-white hover:text-industrial-red transition-colors"
                     aria-label="Add to wishlist"
                   >
-                    <Heart size={18} fill={isInWishlist(product.id) ? "red" : "none"} className={isInWishlist(product.id) ? "text-red-500" : ""} />
+                    <Heart size={16} fill={isInWishlist(product.id) ? "#E31E24" : "none"} className={isInWishlist(product.id) ? "text-industrial-red" : ""} />
                   </button>
 
                   <div onClick={() => navigate(`/product/${product.slug}`)} className="cursor-pointer space-y-4">
-                    <div className="h-80 overflow-hidden relative bg-black rounded-md">
+                    <div className="h-64 overflow-hidden relative bg-[#0F141C] rounded border border-industrial-border/65">
                       <img
                         src={product.images[0]}
                         alt={product.name}
                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
+                      {/* Active stock warning counter */}
+                      <div className="absolute bottom-3 left-3 right-3 bg-black/80 border border-industrial-border py-2 text-center text-[9px] rounded font-extrabold text-industrial-red animate-pulse">
+                        ⚠️ ONLY {product.stockCount} PIECES LEFT IN STOCK!
+                      </div>
                     </div>
-                    <div className="text-center space-y-1 px-2">
-                      <p className="text-xs text-luxury-text-muted uppercase tracking-wider">{product.family} • {product.volume}</p>
-                      <h3 className="text-base font-sans font-semibold text-white group-hover:text-luxury-gold transition-colors truncate">{product.name}</h3>
-                      <div className="flex items-center justify-center gap-2">
+                    <div className="space-y-1.5 px-1">
+                      <p className="text-[10px] text-industrial-red font-extrabold uppercase tracking-widest">{product.gender} • {product.volume}</p>
+                      <h3 className="text-base font-sans font-extrabold text-white group-hover:text-industrial-red transition-colors truncate">{product.name}</h3>
+                      <div className="flex items-center gap-2 pt-0.5">
                         {product.salePrice ? (
                           <>
-                            <span className="text-sm font-sans font-bold text-luxury-gold">PKR {product.salePrice.toLocaleString()}</span>
+                            <span className="text-sm font-sans font-bold text-white">PKR {product.salePrice.toLocaleString()}</span>
                             <span className="text-xs font-sans line-through text-luxury-text-muted">PKR {product.price.toLocaleString()}</span>
                           </>
                         ) : (
                           <span className="text-sm font-sans font-bold text-white">PKR {product.price.toLocaleString()}</span>
                         )}
                       </div>
+                      <div className="inline-flex items-center gap-1.5 bg-[#1F2937]/50 px-2.5 py-1 border border-industrial-border text-[9px] font-bold text-amber-400 uppercase tracking-wider rounded mt-2">
+                        <ShieldCheck size={10} />
+                        99.99% Pure Copper Certified
+                      </div>
                     </div>
                   </div>
 
-                  <div className="mt-4 pt-2 border-t border-luxury-border/30 flex gap-2">
+                  <div className="mt-5 pt-3 border-t border-industrial-border/60 flex gap-2">
                     <button
                       onClick={() => addToCart(product, 1)}
                       disabled={!product.inStock}
-                      className="flex-grow bg-luxury-gold hover:bg-luxury-gold-hover text-black py-2.5 text-[10px] uppercase tracking-widest font-bold transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed rounded"
+                      className="flex-grow bg-industrial-red hover:bg-industrial-red-hover text-white py-2.5 text-[10px] uppercase tracking-widest font-extrabold transition-colors disabled:bg-gray-600 disabled:cursor-not-allowed rounded"
                     >
                       {product.inStock ? "Add to Cart" : "Out of Stock"}
                     </button>
                     <button
                       onClick={() => addToCompare(product)}
-                      className="px-3 border border-luxury-border text-white hover:bg-black transition-colors rounded"
-                      title="Compare product"
+                      className="px-3 border border-industrial-border text-white hover:bg-black transition-colors rounded"
+                      title="Compare specs"
                     >
                       <GitCompare size={14} />
                     </button>
@@ -340,10 +347,10 @@ export default function ProductListing() {
             </div>
           ) : (
             <EmptyState
-              title="No formulations found"
-              description="No exclusive House of Veldet creations match your selected attributes."
+              title="No premium cables found"
+              description="No Nishan cable creations match your selected filter parameters."
               actionText="Reset All Filters"
-              actionLink="/collections"
+              actionLink="/collections/products"
             />
           )}
         </div>
